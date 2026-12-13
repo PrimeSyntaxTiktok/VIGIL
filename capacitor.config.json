@@ -1,0 +1,16 @@
+{
+  "appId": "com.primesyntax.vigil",
+  "appName": "Vigil",
+  "webDir": "app",
+  "server": {
+    "androidScheme": "http"
+  },
+  "android": {
+    "backgroundColor": "#08070F",
+    "allowMixedContent": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 500, "backgroundColor": "#08070F" }
+  }
+}
