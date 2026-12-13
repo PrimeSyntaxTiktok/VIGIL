@@ -150,7 +150,7 @@
   }
 
   window.Link = {
-    PORT, on, connect, close, send, hosts, forget, remember, normHost, probe, scan, relocate,
+    PORT, on, emit, connect, close, send, hosts, forget, remember, normHost, probe, scan, relocate,
     get status() { return status; },
     get target() { return target; },
     get info() { return info; },

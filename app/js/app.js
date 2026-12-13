@@ -149,9 +149,9 @@
       }
       case 'bot': {
         const was = S.bot && S.bot.state;
-        S.bot = m.data; botcard(); rail();
+        S.bot = m.data; if (S.bot.appId) S.invite = `https://discord.com/oauth2/authorize?client_id=${S.bot.appId}&permissions=8&scope=bot%20applications.commands`; botcard(); rail();
         V.emit('bot', S.bot);
-        if (was !== S.bot.state && (S.bot.state === 'online' || was === 'online') && S.g) render();
+        if (was !== S.bot.state && (S.bot.state === 'online' || was === 'online')) render();
         break;
       }
       case 'guilds':

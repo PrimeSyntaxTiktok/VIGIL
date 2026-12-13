@@ -29,6 +29,13 @@ class Bot extends EventEmitter {
     this.presenceIndex = 0;
     this.m = {};
     for (const name of MODULES) this.m[name] = require('./' + name)(this);
+    // Latence : Discord ne la mesure qu'au fil des battements de cœur, on la renvoie quand elle change.
+    this.lastPing = null;
+    setInterval(() => {
+      if (!this.ready) return;
+      const p = this.client.ws.ping >= 0 ? Math.round(this.client.ws.ping) : null;
+      if (p !== this.lastPing) { this.lastPing = p; this.emit('status', this.status()); }
+    }, 10000).unref();
   }
 
   cfg(gid) { return this.store.config(gid); }
@@ -52,7 +59,7 @@ class Bot extends EventEmitter {
       appId: ready ? c.application.id : null,
       guilds: ready ? c.guilds.cache.size : 0,
       members: ready ? c.guilds.cache.reduce((n, g) => n + (g.memberCount || 0), 0) : 0,
-      ping: ready ? Math.round(c.ws.ping) : null,
+      ping: ready && c.ws.ping >= 0 ? Math.round(c.ws.ping) : null,
       since: this.startedAt || null,
       hasToken: !!this.token,
       presence: this.presence,
