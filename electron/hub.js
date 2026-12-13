@@ -1,4 +1,4 @@
-// Vigil — hub local : sert l'interface (HTTP) et la relie au bot (WebSocket) pour le PC et les téléphones appairés du réseau local.
+// Rempart — hub local : sert l'interface (HTTP) et la relie au bot (WebSocket) pour le PC et les téléphones appairés du réseau local.
 'use strict';
 const http = require('http');
 const fs = require('fs');

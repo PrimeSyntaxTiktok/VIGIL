@@ -1,4 +1,4 @@
-// Vigil — communauté : giveaways, suggestions avec votes, sondages à boutons.
+// Rempart — communauté : giveaways, suggestions avec votes, sondages à boutons.
 'use strict';
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags, ThreadAutoArchiveDuration } = require('discord.js');
 const U = require('./util');

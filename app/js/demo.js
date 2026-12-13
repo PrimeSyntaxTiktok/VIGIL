@@ -1,4 +1,4 @@
-/* Vigil — démo : un faux PC avec des données fictives (aperçu et captures). */
+/* Rempart — démo : un faux PC avec des données fictives (aperçu et captures). */
 (function () {
   'use strict';
   const DEF = window.VIGIL_DEFAULTS;
@@ -35,12 +35,12 @@
     const voc = cat('🔊 Vocal'); ch('Salon vocal', 'voice', voc); ch('Réunion staff', 'voice', voc);
     return c;
   };
-  const ROLES = [['Fondateur', '#F43F5E', 3], ['Administrateur', '#EF4444', 4], ['Modérateur', '#F59E0B', 8], ['Support', '#22C55E', 6], ['Vigil', '#8B5CF6', 1], ['Booster', '#F472B6', 14], ['Whitelist', '#38BDF8', 640], ['Membre', '#A1A1AA', 1100], ['Non vérifié', null, 42], ['Notifications', null, 380]];
+  const ROLES = [['Fondateur', '#F43F5E', 3], ['Administrateur', '#EF4444', 4], ['Modérateur', '#F59E0B', 8], ['Support', '#22C55E', 6], ['Rempart', '#8B5CF6', 1], ['Booster', '#F472B6', 14], ['Whitelist', '#38BDF8', 640], ['Membre', '#A1A1AA', 1100], ['Non vérifié', null, 42], ['Notifications', null, 380]];
   const META = {};
   GUILDS.forEach(g => {
     META[g.id] = {
       channels: CH(g.id),
-      roles: ROLES.map((r, i) => ({ id: g.id.slice(0, 9) + String(500 + i), name: r[0], color: r[1], pos: 20 - i, managed: r[0] === 'Vigil', members: r[2], editable: i > 4 })),
+      roles: ROLES.map((r, i) => ({ id: g.id.slice(0, 9) + String(500 + i), name: r[0], color: r[1], pos: 20 - i, managed: r[0] === 'Rempart', members: r[2], editable: i > 4 })),
       emojis: [], me: { top: 16, admin: g.admin },
     };
   });
@@ -75,7 +75,7 @@
     const list = [];
     for (let i = 0; i < 90; i++) {
       const u = pick(users), k = pick(KINDS);
-      const data = k === 'ticket.open' ? { number: 140 - i, type: 'support' } : k === 'level.up' ? { level: 3 + Math.floor(rnd() * 30) } : k === 'automod' ? { reason: pick(['Lien interdit', 'Mot interdit', 'Spam', 'Invitation Discord']) } : k === 'command' ? { name: pick(['rang', 'ip', 'ticket', 'classement', 'suggestion']) } : k === 'mod.warn' || k === 'mod.timeout' ? { reason: pick(['Spam', 'Irrespect', 'HRP en jeu', 'Pub']), byName: 'Vigil', duration: k === 'mod.timeout' ? 3600000 : null } : k === 'giveaway.start' ? { prize: 'Nitro 1 mois' } : null;
+      const data = k === 'ticket.open' ? { number: 140 - i, type: 'support' } : k === 'level.up' ? { level: 3 + Math.floor(rnd() * 30) } : k === 'automod' ? { reason: pick(['Lien interdit', 'Mot interdit', 'Spam', 'Invitation Discord']) } : k === 'command' ? { name: pick(['rang', 'ip', 'ticket', 'classement', 'suggestion']) } : k === 'mod.warn' || k === 'mod.timeout' ? { reason: pick(['Spam', 'Irrespect', 'HRP en jeu', 'Pub']), byName: 'Rempart', duration: k === 'mod.timeout' ? 3600000 : null } : k === 'giveaway.start' ? { prize: 'Nitro 1 mois' } : null;
       list.push({ id: 1000 - i, kind: k, user_id: u.id, data, created_at: now - i * (37 * 60000) - Math.floor(rnd() * 600000), who: { id: u.id, name: u.name, avatar: u.avatar } });
     }
     EVENTS[g.id] = list;
@@ -103,16 +103,16 @@
     const u = t.user, s = users[1];
     const base = t.created_at;
     return [
-      { id: '1', at: base, author: { id: 'bot', name: 'Vigil', avatar: null, bot: true }, content: `@${u.name}`, embeds: [{ title: `🛠️ ${t.subject} · #${String(t.number).padStart(4, '0')}`, description: 'Bonjour, merci pour ta demande. Un membre de l’équipe va te répondre rapidement.', color: '#8B5CF6', fields: [], author: u.name }], attachments: [] },
+      { id: '1', at: base, author: { id: 'bot', name: 'Rempart', avatar: null, bot: true }, content: `@${u.name}`, embeds: [{ title: `🛠️ ${t.subject} · #${String(t.number).padStart(4, '0')}`, description: 'Bonjour, merci pour ta demande. Un membre de l’équipe va te répondre rapidement.', color: '#8B5CF6', fields: [], author: u.name }], attachments: [] },
       { id: '2', at: base + 120000, author: { id: u.id, name: u.name, avatar: u.avatar, bot: false }, content: 'Salut ! Depuis le reboot de ce matin je n’ai plus accès à mon garage, mes véhicules ont disparu.', embeds: [], attachments: [] },
       { id: '3', at: base + 180000, author: { id: u.id, name: u.name, avatar: u.avatar, bot: false }, content: 'J’avais une Sultan et un Bison, les deux achetés hier.', embeds: [], attachments: [] },
       { id: '4', at: base + 22 * 60000, author: { id: s.id, name: s.name, avatar: s.avatar, bot: false }, content: 'Bonjour ! Je regarde ça avec le staff technique, tu peux me donner ton identifiant en jeu ?', embeds: [], attachments: [] },
       { id: '5', at: base + 26 * 60000, author: { id: u.id, name: u.name, avatar: u.avatar, bot: false }, content: 'Oui c’est 4521, prénom Ruben Costa.', embeds: [], attachments: [] },
-      { id: '6', at: base + 41 * 60000, author: { id: 'bot', name: 'Vigil', avatar: null, bot: true }, content: '', embeds: [{ title: '', description: 'C’est corrigé : tes deux véhicules sont de retour au garage central. Désolé pour la gêne !', color: '#8B5CF6', fields: [], author: 'Alex · via Vigil' }], attachments: [] },
+      { id: '6', at: base + 41 * 60000, author: { id: 'bot', name: 'Rempart', avatar: null, bot: true }, content: '', embeds: [{ title: '', description: 'C’est corrigé : tes deux véhicules sont de retour au garage central. Désolé pour la gêne !', color: '#8B5CF6', fields: [], author: 'Alex · via Rempart' }], attachments: [] },
     ];
   };
   const MEMBERS = g => users.map((u, i) => ({ id: u.id, name: u.name, user: u.user, avatar: u.avatar, bot: false, joined: now - (i * 9 + 1) * D - i * 3 * H, created: now - (400 + i * 30) * D, roles: [META[g].roles[Math.min(9, 2 + (i % 8))].id].concat(i % 4 ? [] : [META[g].roles[9].id]), color: META[g].roles[Math.min(9, 2 + (i % 8))].color, timeout: i === 6 ? now + 40 * 60000 : null, status: ['online', 'online', 'idle', 'dnd', 'offline'][i % 5], boost: i % 7 === 0 ? now - 30 * D : null }));
-  const BOT = { state: 'online', error: null, missing: [], user: { id: '1399999999999999999', name: 'Vigil', tag: 'Vigil#0001', avatar: null }, appId: '1399999999999999999', guilds: 3, members: 1722, ping: 42, since: now - 5 * H - 12 * 60000, hasToken: true, presence: { status: 'online', type: 'watching', texts: ['{servers} serveurs', '{members} membres'], interval: 30 } };
+  const BOT = { state: 'online', error: null, missing: [], user: { id: '1399999999999999999', name: 'Rempart', tag: 'Rempart#0001', avatar: null }, appId: '1399999999999999999', guilds: 3, members: 1722, ping: 42, since: now - 5 * H - 12 * 60000, hasToken: true, presence: { status: 'online', type: 'watching', texts: ['{servers} serveurs', '{members} membres'], interval: 30 } };
   const LEVELS = g => users.slice(0, 24).map((u, i) => { const xp = Math.round(42000 / (i + 1.4)); let lvl = 0, rest = xp; while (rest >= 5 * lvl * lvl + 50 * lvl + 100) { rest -= 5 * lvl * lvl + 50 * lvl + 100; lvl++; } return { user_id: u.id, xp, level: lvl, into: rest, need: 5 * lvl * lvl + 50 * lvl + 100, messages: Math.round(xp / 19), user: { id: u.id, name: u.name, avatar: u.avatar } }; });
   const SANCTIONS = g => Array.from({ length: 12 }, (_, i) => { const u = users[(i * 5 + 3) % users.length]; const k = ['warn', 'warn', 'timeout', 'kick', 'warn', 'ban'][i % 6]; return { id: 80 - i, guild_id: g, user_id: u.id, user_tag: u.user, mod_id: users[1].id, kind: k, reason: pick(['Spam dans #général', 'Irrespect envers un membre du staff', 'HRP en scène', 'Publicité pour un autre serveur', 'Insultes']), duration: k === 'timeout' ? 3600000 : null, created_at: now - i * 9 * H, active: i < 9 ? 1 : 0, user: { id: u.id, name: u.name, avatar: u.avatar }, mod: { id: users[1].id, name: users[1].name } }; });
 
@@ -139,7 +139,7 @@
     'bans.list': () => users.slice(20, 24).map(u => ({ id: u.id, name: u.name, avatar: u.avatar, reason: 'Cheat (menu mod)' })),
     'tickets.list': a => TICKETS[a.g].filter(t => (a.status === 'closed') === (t.status === 'closed')),
     'ticket.messages': a => { const t = Object.values(TICKETS).flat().find(x => x.channel_id === a.channel); return CONV(t); },
-    'ticket.reply': (a) => { const m = { id: String(Date.now()), at: Date.now(), author: { id: 'bot', name: 'Vigil', avatar: null, bot: true }, content: '', embeds: [{ title: '', description: a.text, color: '#8B5CF6', fields: [], author: 'Alex · via Vigil' }], attachments: [] }; setTimeout(() => emitMsg({ t: 'ticketMessage', data: { guild: a.g, channel: a.channel, message: m } }), 150); return m; },
+    'ticket.reply': (a) => { const m = { id: String(Date.now()), at: Date.now(), author: { id: 'bot', name: 'Rempart', avatar: null, bot: true }, content: '', embeds: [{ title: '', description: a.text, color: '#8B5CF6', fields: [], author: 'Alex · via Rempart' }], attachments: [] }; setTimeout(() => emitMsg({ t: 'ticketMessage', data: { guild: a.g, channel: a.channel, message: m } }), 150); return m; },
     'ticket.action': () => null, 'ticket.transcript': () => null, 'tickets.publish': () => null, 'verify.publish': () => null, 'roles.publish': () => null, 'welcome.test': () => null,
     'message.send': () => ({}), 'message.edit': () => null, 'message.load': () => { throw new Error('Indisponible dans la démo.'); },
     'scheduled.list': a => [{ id: 1, guild_id: a.g, channel_id: chId(a.g, 'annonces'), payload: { content: '', embed: { title: '📜 Rappel du règlement', description: 'Pensez à relire le règlement avant chaque scène.' } }, next_at: now + 5 * H, repeat: 'daily', enabled: 1, last_at: now - 19 * H, label: 'Rappel du règlement' }, { id: 2, guild_id: a.g, channel_id: chId(a.g, 'général'), payload: { content: 'Reboot du serveur dans 15 minutes !' }, next_at: now + 2 * D, repeat: 'weekly', enabled: 1, last_at: null, label: 'Annonce reboot' }],

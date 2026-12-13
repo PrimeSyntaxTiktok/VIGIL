@@ -1,4 +1,4 @@
-// Vigil — API de l'interface : chaque action de l'app (PC ou téléphone) passe par ici, puis par le bot.
+// Rempart — API de l'interface : chaque action de l'app (PC ou téléphone) passe par ici, puis par le bot.
 'use strict';
 const fs = require('fs');
 const { ChannelType, PermissionFlagsBits } = require('discord.js');
@@ -15,7 +15,7 @@ const LOCAL_ONLY = /^(bot\.token|pair\.|device\.(remove|rename)|import\.|app\.)/
 
 function createApi({ bot, store, hub, host }) {
   const H = () => hub();
-  const actorOf = (ctx) => ({ app: true, id: null, name: ctx.local ? 'Vigil' : (ctx.deviceName || 'Vigil mobile') });
+  const actorOf = (ctx) => ({ app: true, id: null, name: ctx.local ? 'Rempart' : (ctx.deviceName || 'Rempart mobile') });
 
   function guildOf(a) {
     if (!bot.ready) throw fail('Le bot est hors ligne.');

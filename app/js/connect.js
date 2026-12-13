@@ -1,4 +1,4 @@
-/* Vigil — connexion d'un téléphone ou d'un navigateur au PC. */
+/* Rempart — connexion d'un téléphone ou d'un navigateur au PC. */
 (function () {
   'use strict';
   const { $, $$, esc, I, h, toast } = V;
@@ -15,7 +15,7 @@
     const box = $('.connect-in', el);
     box.innerHTML = '';
     box.classList.remove('enter'); void box.offsetWidth;
-    box.appendChild(h(`<div class="c-hero"><div class="lg">${window.Mark(50)}</div><h1>Vigil</h1><p>${Platform.hosted ? 'Le bot Discord qui veille sur tous tes serveurs.' : 'Pilote ton bot Discord depuis ton téléphone.'}</p></div>`));
+    box.appendChild(h(`<div class="c-hero"><div class="lg">${window.Mark(50)}</div><h1>Rempart</h1><p>${Platform.hosted ? 'Le bot Discord qui veille sur tous tes serveurs.' : 'Pilote ton bot Discord depuis ton téléphone.'}</p></div>`));
     if (st.status === 'connecting' || st.status === 'pairing') {
       box.appendChild(h(`<div class="card" style="text-align:center;padding:30px"><div class="loader" style="padding:0 0 14px"><i></i></div><b>${st.status === 'pairing' ? 'Appairage…' : 'Connexion au PC…'}</b><div class="muted small mono" style="margin-top:4px">${esc(st.host || '')}</div><button class="btn ghost sm" type="button" style="margin-top:16px">Annuler</button></div>`));
       $('.card button', box).addEventListener('click', () => { Link.close(true); show({ status: 'choose' }); });
@@ -39,7 +39,7 @@
     }
     if (st.error) box.appendChild(h(`<div class="note bad"><span>${I('alert')}</span><div class="grow">${esc(st.error)}</div></div>`));
 
-    const add = h(`<div class="card"><div class="card-h"><span class="card-ic green">${I('plus')}</span><div><h2>${saved.length ? 'Ajouter un PC' : 'Relier ce téléphone au PC'}</h2><div class="sub">Ouvre Vigil sur le PC > Appareils</div></div></div>
+    const add = h(`<div class="card"><div class="card-h"><span class="card-ic green">${I('plus')}</span><div><h2>${saved.length ? 'Ajouter un PC' : 'Relier ce téléphone au PC'}</h2><div class="sub">Ouvre Rempart sur le PC > Appareils</div></div></div>
       <div class="stack" style="gap:10px">
         ${Platform.kind === 'android' || (navigator.mediaDevices && window.isSecureContext) ? `<button class="btn primary lg block" type="button" data-qr>${I('qr')}Scanner le QR code</button>` : ''}
         ${Platform.kind === 'android' ? `<button class="btn lg block" type="button" data-scan>${I('wifi')}Chercher sur le Wi-Fi</button><div data-found class="list"></div><div class="progress" hidden><i></i></div>` : ''}
@@ -59,7 +59,7 @@
         list.appendChild(it);
       }, p => { $('i', pr).style.width = Math.round(p * 100) + '%'; });
       pr.hidden = true; sc.disabled = false; sc.innerHTML = `${I('wifi')}Chercher de nouveau`;
-      if (!found.length) toast('Aucun PC trouvé : vérifie que Vigil est ouvert sur le PC et que vous êtes sur le même Wi-Fi.', 'error');
+      if (!found.length) toast('Aucun PC trouvé : vérifie que Rempart est ouvert sur le PC et que vous êtes sur le même Wi-Fi.', 'error');
     });
     if (st.status === 'needpair' && st.host) pairForm(st.host, st.name, st.error);
     if (!Platform.hosted) {
@@ -71,7 +71,7 @@
   }
 
   function hostedHome(box) {
-    const dl = h(`<div class="card"><div class="card-h"><span class="card-ic">${I('download')}</span><div><h2>Installer Vigil</h2><div class="sub">Le bot tourne sur ton PC, tu le pilotes de partout.</div></div></div>
+    const dl = h(`<div class="card"><div class="card-h"><span class="card-ic">${I('download')}</span><div><h2>Installer Rempart</h2><div class="sub">Le bot tourne sur ton PC, tu le pilotes de partout.</div></div></div>
       <div class="stack" style="gap:10px"><button class="btn primary lg block" type="button" data-w>${I('windows')}Windows</button><button class="btn lg block" type="button" data-a>${I('android')}Android</button></div></div>`);
     const open = async (re) => { try { const r = await Platform.latestRelease(); const u = Platform.asset(r, re); Platform.openExternal(u || r.html_url); } catch (e) { Platform.openExternal(`https://github.com/${Platform.repo}/releases/latest`); } };
     $('[data-w]', dl).addEventListener('click', () => open(/Setup.*\.exe$/i));
@@ -123,7 +123,7 @@
       await loadJsQR();
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
     } catch (e) { toast('Caméra indisponible : autorise-la dans les réglages du téléphone.', 'error'); return; }
-    const ov = h(`<div class="scanner"><video playsinline muted></video><div class="frame"></div><div class="bar"><span>Vise le QR code affiché dans Vigil sur le PC</span><button class="btn" type="button" style="min-width:200px">Annuler</button></div></div>`);
+    const ov = h(`<div class="scanner"><video playsinline muted></video><div class="frame"></div><div class="bar"><span>Vise le QR code affiché dans Rempart sur le PC</span><button class="btn" type="button" style="min-width:200px">Annuler</button></div></div>`);
     document.body.appendChild(ov);
     const video = $('video', ov);
     video.srcObject = stream;

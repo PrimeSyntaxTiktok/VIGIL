@@ -1,4 +1,4 @@
-// Vigil — AutoMod : invitations, liens, mentions de masse, majuscules, spam, mots interdits, zalgo, salons médias uniquement.
+// Rempart — AutoMod : invitations, liens, mentions de masse, majuscules, spam, mots interdits, zalgo, salons médias uniquement.
 'use strict';
 const { PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const U = require('./util');

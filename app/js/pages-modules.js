@@ -1,4 +1,4 @@
-/* Vigil — pages des modules d'un serveur. */
+/* Rempart — pages des modules d'un serveur. */
 (function () {
   'use strict';
   const { $, $$, esc, I, h, S, call, act, toast, num, ago, dur, date, dateTime, time, modal, confirm, ask } = V;
@@ -583,7 +583,7 @@
   }
   function logSettings(root) {
     return V.form(root, 'logs', [
-      { sec: 'Salon', desc: 'Vigil y écrit tout ce qui se passe sur le serveur.', items: [
+      { sec: 'Salon', desc: 'Rempart y écrit tout ce qui se passe sur le serveur.', items: [
         { k: 'channel', t: 'channel', l: 'Salon des logs' },
         { k: 'ignoreChannels', t: 'channels', l: 'Salons ignorés' },
       ] },
@@ -658,7 +658,7 @@
     const l = $('[data-l]', list);
     const paint = () => {
       l.innerHTML = '';
-      if (!d.items.length) l.appendChild(h(V.empty('gauge', 'Aucun compteur', 'Choisis un modèle ci-dessus : Vigil crée le salon vocal.')));
+      if (!d.items.length) l.appendChild(h(V.empty('gauge', 'Aucun compteur', 'Choisis un modèle ci-dessus : Rempart crée le salon vocal.')));
       d.items.forEach((it, i) => {
         const r = h(`<div class="item"><span class="av sq">${I('voice')}</span><div class="tx" style="display:grid;gap:4px"><input class="input sm"><small>Variables : {members} {online} {humans} {bots} {boosts} {tickets} {channels} {roles} · salon ${esc(V.chName(f.m, it.channel) || 'supprimé')}</small></div><button class="btn ghost icon xs" type="button">${I('x')}</button></div>`);
         const inp = $('input', r); inp.value = it.template;
@@ -700,19 +700,19 @@
     async render(root, ctx) {
       const danger = h(`<div class="card mt" style="--i:2;border-color:rgba(248,113,113,.25)">${ROW('Zone sensible', '', 'alert', 'red')}
         <div class="toggle-row"><div class="t"><b>Réinitialiser un module</b><small>Remet ses réglages par défaut.</small></div><select class="select sm" style="width:auto" data-sec>${[['welcome', 'Accueil'], ['verification', 'Vérification'], ['tickets', 'Tickets'], ['automod', 'AutoMod'], ['logs', 'Journaux'], ['levels', 'Niveaux'], ['moderation', 'Modération']].map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><button class="btn sm" type="button" data-reset>Réinitialiser</button></div>
-        <div class="toggle-row"><div class="t"><b>Retirer Vigil de ce serveur</b><small>Le bot quitte le serveur. Ses données restent sur ce PC si tu le réinvites.</small></div><button class="btn danger sm" type="button" data-leave>${I('logout')}Quitter le serveur</button></div></div>`);
+        <div class="toggle-row"><div class="t"><b>Retirer Rempart de ce serveur</b><small>Le bot quitte le serveur. Ses données restent sur ce PC si tu le réinvites.</small></div><button class="btn danger sm" type="button" data-leave>${I('logout')}Quitter le serveur</button></div></div>`);
       $('[data-reset]', danger).addEventListener('click', async e => { const sec = $('[data-sec]', danger).value; if (await confirm('Réinitialiser ?', 'Les réglages de ce module reviendront à ceux par défaut.', 'Réinitialiser', true)) { S.cfg[ctx.g] = await act(e.currentTarget, () => call('config.reset', { g: ctx.g, section: sec }), 'Module réinitialisé'); } });
-      $('[data-leave]', danger).addEventListener('click', async e => { const g = V.guild(); if (await confirm('Retirer Vigil ?', `Le bot va quitter <b>${esc(g ? g.name : 'ce serveur')}</b>. Tu pourras le réinviter à tout moment.`, 'Quitter le serveur', true)) { await act(e.currentTarget, () => call('guild.leave', { g: ctx.g }), 'Vigil a quitté le serveur'); App.go(null, 'home'); } });
+      $('[data-leave]', danger).addEventListener('click', async e => { const g = V.guild(); if (await confirm('Retirer Rempart ?', `Le bot va quitter <b>${esc(g ? g.name : 'ce serveur')}</b>. Tu pourras le réinviter à tout moment.`, 'Quitter le serveur', true)) { await act(e.currentTarget, () => call('guild.leave', { g: ctx.g }), 'Rempart a quitté le serveur'); App.go(null, 'home'); } });
       await V.form(root, 'general', [
-        { sec: 'Apparence', desc: 'Utilisée par tous les messages de Vigil sur ce serveur.', items: [
+        { sec: 'Apparence', desc: 'Utilisée par tous les messages de Rempart sur ce serveur.', items: [
           { k: 'color', t: 'color', l: 'Couleur principale' },
-          { k: 'nickname', t: 'text', l: 'Pseudo du bot sur ce serveur', max: 32, ph: 'Vigil' },
+          { k: 'nickname', t: 'text', l: 'Pseudo du bot sur ce serveur', max: 32, ph: 'Rempart' },
           { k: 'footer', t: 'text', l: 'Pied des encadrés', max: 200, ph: 'Ex. : ZELY RP · Support' },
         ] },
         { sec: 'Équipe', desc: 'Peut utiliser les commandes de modération et gérer les tickets.', items: [
           { k: 'staffRoles', t: 'roles', l: 'Rôles staff' },
         ] },
-      ], { title: 'Réglages du serveur', icon: 'sliders', desc: 'Identité de Vigil et équipe de modération.', toggle: false, after: danger });
+      ], { title: 'Réglages du serveur', icon: 'sliders', desc: 'Identité de Rempart et équipe de modération.', toggle: false, after: danger });
     },
   };
 })();

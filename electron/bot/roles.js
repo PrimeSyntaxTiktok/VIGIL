@@ -1,4 +1,4 @@
-// Vigil — panneaux de rôles : boutons ou menu déroulant, rôles à cocher ou rôle unique.
+// Rempart — panneaux de rôles : boutons ou menu déroulant, rôles à cocher ou rôle unique.
 'use strict';
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, MessageFlags } = require('discord.js');
 const U = require('./util');
@@ -63,22 +63,22 @@ module.exports = (bot) => {
         const role = i.guild.roles.cache.get(rid);
         if (!role || me.roles.highest.comparePositionTo(role) <= 0) return i.reply(Object.assign({ content: 'Je ne peux pas gérer ce rôle.' }, EPH));
         if (i.member.roles.cache.has(rid)) {
-          await i.member.roles.remove(rid, 'Vigil : panneau de rôles');
+          await i.member.roles.remove(rid, 'Rempart : panneau de rôles');
           return i.reply(Object.assign({ content: `➖ Rôle **${role.name}** retiré.` }, EPH));
         }
         if (p.mode === 'unique') {
           const others = [...allowed].filter(x => x !== rid && i.member.roles.cache.has(x));
-          if (others.length) await i.member.roles.remove(others, 'Vigil : rôle unique');
+          if (others.length) await i.member.roles.remove(others, 'Rempart : rôle unique');
         }
-        await i.member.roles.add(rid, 'Vigil : panneau de rôles');
+        await i.member.roles.add(rid, 'Rempart : panneau de rôles');
         return i.reply(Object.assign({ content: `➕ Rôle **${role.name}** ajouté.` }, EPH));
       }
       // Menu déroulant : la sélection devient l'état exact
       const chosen = new Set(i.values.filter(v => allowed.has(v)));
       const add = [...chosen].filter(r => !i.member.roles.cache.has(r));
       const remove = [...allowed].filter(r => !chosen.has(r) && i.member.roles.cache.has(r));
-      if (add.length) await i.member.roles.add(add, 'Vigil : panneau de rôles');
-      if (remove.length) await i.member.roles.remove(remove, 'Vigil : panneau de rôles');
+      if (add.length) await i.member.roles.add(add, 'Rempart : panneau de rôles');
+      if (remove.length) await i.member.roles.remove(remove, 'Rempart : panneau de rôles');
       return i.reply(Object.assign({ content: `✅ Rôles mis à jour (${add.length} ajouté${add.length > 1 ? 's' : ''}, ${remove.length} retiré${remove.length > 1 ? 's' : ''}).` }, EPH));
     } catch (e) {
       return i.reply(Object.assign({ content: 'Impossible de modifier tes rôles : mon rôle doit être au-dessus.' }, EPH)).catch(() => {});

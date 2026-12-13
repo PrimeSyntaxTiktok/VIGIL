@@ -10,13 +10,16 @@ using Microsoft.Win32;
 
 namespace VigilSetup
 {
-    /// <summary>Installation, mise à jour et désinstallation de Vigil (par utilisateur, sans droits administrateur).</summary>
+    /// <summary>Installation, mise à jour et désinstallation de Rempart (par utilisateur, sans droits administrateur).</summary>
     internal static class Engine
     {
-        public const string AppName = "Vigil";
-        public const string ExeName = "Vigil.exe";
-        public const string UninstallerName = "Désinstaller Vigil.exe";
-        const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Vigil";
+        public const string AppName = "Rempart";
+        public const string ExeName = "Rempart.exe";
+        public const string UninstallerName = "Désinstaller Rempart.exe";
+        const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Rempart";
+        // Ancien nom de l'application (jusqu'à la 1.0.2) : remplacé à la mise à jour.
+        const string LegacyName = "Vigil";
+        const string LegacyUninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Vigil";
         static readonly byte[] Magic = Encoding.ASCII.GetBytes("VIGILPK1");
 
         public static string Version
@@ -85,7 +88,7 @@ namespace VigilSetup
             progress(0.01, "Préparation…");
             CloseRunning(dir);
             if (Directory.Exists(dir) && Directory.EnumerateFileSystemEntries(dir).Any() && !File.Exists(Path.Combine(dir, ExeName)))
-                throw new InvalidOperationException("Ce dossier contient déjà d’autres fichiers. Choisissez un dossier vide ou un dossier « Vigil ».");
+                throw new InvalidOperationException("Ce dossier contient déjà d’autres fichiers. Choisissez un dossier vide ou un dossier « Rempart ».");
             Directory.CreateDirectory(dir);
             progress(0.03, "Nettoyage de l'ancienne version…");
             CleanDir(dir);
@@ -122,9 +125,11 @@ namespace VigilSetup
             WriteUninstaller(dir, offset);
             if (!test)
             {
+                bool hadLegacyDesktop = File.Exists(LegacyLink(Environment.SpecialFolder.DesktopDirectory));
                 CreateShortcut(StartMenuLink, Path.Combine(dir, ExeName), dir);
-                if (desktopShortcut) CreateShortcut(DesktopLink, Path.Combine(dir, ExeName), dir);
+                if (desktopShortcut || hadLegacyDesktop) CreateShortcut(DesktopLink, Path.Combine(dir, ExeName), dir);
                 Register(dir);
+                RemoveLegacy(dir);
             }
             progress(1, "Terminé");
         }
@@ -153,14 +158,14 @@ namespace VigilSetup
             }
         }
 
-        public static void CloseRunning(string dir, int pid = 0)
+        public static void CloseRunning(string dir, int pid = 0, string process = AppName)
         {
             if (pid > 0)
             {
                 try { var p = Process.GetProcessById(pid); if (!p.WaitForExit(15000)) p.Kill(); } catch { }
             }
             var full = Path.GetFullPath(dir).TrimEnd('\\') + "\\";
-            foreach (var p in Process.GetProcessesByName("Vigil"))
+            foreach (var p in Process.GetProcessesByName(process))
             {
                 try
                 {
@@ -187,6 +192,38 @@ namespace VigilSetup
             }
         }
 
+        /* ───────── Ancienne installation « Vigil » ───────── */
+
+        static string LegacyLink(Environment.SpecialFolder f) => Path.Combine(Environment.GetFolderPath(f), LegacyName + ".lnk");
+
+        /// <summary>Ferme et supprime l'ancienne application (dossier, raccourcis, démarrage auto, inscription). Les données sont reprises par l'app.</summary>
+        static void RemoveLegacy(string newDir)
+        {
+            string old = null;
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(LegacyUninstallKey))
+                    old = k?.GetValue("InstallLocation") as string;
+            }
+            catch { }
+            if (string.IsNullOrEmpty(old)) old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", LegacyName);
+            var same = string.Equals(Path.GetFullPath(old).TrimEnd('\\'), Path.GetFullPath(newDir).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+            if (!same && File.Exists(Path.Combine(old, LegacyName + ".exe")))
+            {
+                CloseRunning(old, 0, LegacyName);
+                try { CleanDir(old); Directory.Delete(old, true); } catch { }
+            }
+            foreach (var f in new[] { Environment.SpecialFolder.Programs, Environment.SpecialFolder.DesktopDirectory })
+                try { var l = LegacyLink(f); if (File.Exists(l)) File.Delete(l); } catch { }
+            try { Registry.CurrentUser.DeleteSubKeyTree(LegacyUninstallKey, false); } catch { }
+            try
+            {
+                using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) k.DeleteValue(LegacyName, false);
+                using (var k = Registry.CurrentUser.CreateSubKey(ApprovedKey)) k.DeleteValue(LegacyName, false);
+            }
+            catch { }
+        }
+
         /* ───────── Raccourcis et inscription Windows ───────── */
 
         public static string StartMenuLink => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), AppName + ".lnk");
@@ -203,7 +240,7 @@ namespace VigilSetup
                 st.InvokeMember("TargetPath", BindingFlags.SetProperty, null, sc, new object[] { target });
                 st.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, sc, new object[] { workDir });
                 st.InvokeMember("IconLocation", BindingFlags.SetProperty, null, sc, new object[] { target + ",0" });
-                st.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "Vigil — bot Discord multi-serveurs" });
+                st.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "Rempart — bot Discord multi-serveurs" });
                 st.InvokeMember("Save", BindingFlags.InvokeMethod, null, sc, null);
                 System.Runtime.InteropServices.Marshal.FinalReleaseComObject(sc);
             }
@@ -260,7 +297,7 @@ namespace VigilSetup
 
         public static void Uninstall(string dir, bool removeData, Action<double, string> progress)
         {
-            progress(0.1, "Fermeture de Vigil…");
+            progress(0.1, "Fermeture de Rempart…");
             CloseRunning(dir);
             progress(0.3, "Suppression des fichiers…");
             if (File.Exists(Path.Combine(dir, ExeName)))
@@ -284,7 +321,7 @@ namespace VigilSetup
             var temp = Path.GetTempPath();
             if (self.StartsWith(temp, StringComparison.OrdinalIgnoreCase)) return false;
             var dir = Path.GetDirectoryName(self);
-            var copy = Path.Combine(temp, "Vigil-uninstall-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".exe");
+            var copy = Path.Combine(temp, "Rempart-uninstall-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".exe");
             File.Copy(self, copy, true);
             var rest = string.Join(" ", args.Select(a => "\"" + a + "\""));
             Process.Start(new ProcessStartInfo(copy, rest + " --dir \"" + dir + "\"") { UseShellExecute = false });

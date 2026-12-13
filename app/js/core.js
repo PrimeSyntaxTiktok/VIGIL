@@ -1,4 +1,4 @@
-/* Vigil — noyau de l'interface : état, appels au bot, composants réutilisables. */
+/* Rempart — noyau de l'interface : état, appels au bot, composants réutilisables. */
 (function () {
   'use strict';
   const $ = (s, r) => (r || document).querySelector(s);
@@ -613,7 +613,7 @@
     const btns = p.buttons && p.buttons.length ? `<div class="dc-btns">${p.buttons.map(x => `<span class="dc-btn ${x.style || ''}">${esc(x.emoji || '')} ${esc(x.label || '')}</span>`).join('')}</div>` : '';
     const sel = p.select ? `<div class="dc-sel"><span>${esc(p.select)}</span>${I('chevronDown')}</div>` : '';
     return h(`<div class="dc"><div class="dc-msg"><div class="dc-av">${b.avatar ? `<img src="${esc(b.avatar)}" alt="">` : window.Mark(26)}</div><div style="min-width:0;flex:1">
-      <div class="dc-h"><b>${esc(b.name || 'Vigil')}</b><span class="bt">${I('check')}APP</span><time>Aujourd’hui à ${time(Date.now())}</time></div>
+      <div class="dc-h"><b>${esc(b.name || 'Rempart')}</b><span class="bt">${I('check')}APP</span><time>Aujourd’hui à ${time(Date.now())}</time></div>
       ${p.content ? `<div class="dc-c">${fillPreview(p.content)}</div>` : ''}${embed}${sel}${btns}</div></div></div>`);
   }
 

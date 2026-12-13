@@ -1,6 +1,6 @@
 {
-  "name": "Vigil",
-  "short_name": "Vigil",
+  "name": "Rempart",
+  "short_name": "Rempart",
   "description": "Le bot Discord qui veille sur tous tes serveurs",
   "lang": "fr",
   "start_url": "./",

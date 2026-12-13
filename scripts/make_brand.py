@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Génère toutes les icônes de Vigil à partir de brand/icon.svg et app/img/mark.svg.
+"""Génère toutes les icônes de Rempart à partir de brand/icon.svg et app/img/mark.svg.
 Usage : python scripts/make_brand.py   (Windows : rend les SVG avec Edge headless via scripts/render-svg.sh)"""
 import os, subprocess
 from PIL import Image, ImageDraw, ImageFilter

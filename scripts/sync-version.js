@@ -15,4 +15,4 @@ if (fs.existsSync(gp)) {
   fs.writeFileSync(gp, txt);
 }
 require('./sync-defaults');
-console.log(`Vigil ${version} (code ${code})`);
+console.log(`Rempart ${version} (code ${code})`);

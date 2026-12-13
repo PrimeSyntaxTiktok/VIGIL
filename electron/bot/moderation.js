@@ -1,4 +1,4 @@
-// Vigil — modération : avertissements avec paliers automatiques, exclusion temporaire, expulsion, bannissement, purge, verrouillage.
+// Rempart — modération : avertissements avec paliers automatiques, exclusion temporaire, expulsion, bannissement, purge, verrouillage.
 'use strict';
 const { EmbedBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 const U = require('./util');
@@ -10,7 +10,7 @@ const ICON = { warn: '⚠️', timeout: '⏳', untimeout: '✅', kick: '👢', b
 module.exports = (bot) => {
   const store = bot.store;
 
-  function actorText(actor) { return actor && actor.app ? `**${actor.name}** (Vigil)` : actor ? `<@${actor.id}>` : 'Vigil'; }
+  function actorText(actor) { return actor && actor.app ? `**${actor.name}** (Rempart)` : actor ? `<@${actor.id}>` : 'Rempart'; }
 
   async function modlog(guild, kind, user, actor, reason, extra) {
     const cfg = bot.cfg(guild.id);
@@ -51,7 +51,7 @@ module.exports = (bot) => {
     const me = guild.members.me;
     if (target.id === guild.ownerId) throw new Error('Impossible de sanctionner le propriétaire du serveur.');
     if (target.id === me.id) throw new Error('Je ne peux pas me sanctionner moi-même.');
-    if (target.roles && me.roles.highest.comparePositionTo(target.roles.highest) <= 0) throw new Error('Mon rôle est en dessous du sien : remonte le rôle de Vigil.');
+    if (target.roles && me.roles.highest.comparePositionTo(target.roles.highest) <= 0) throw new Error('Mon rôle est en dessous du sien : remonte le rôle de Rempart.');
     if (actor && actor.member && actor.member.id !== guild.ownerId && target.roles && actor.member.roles.highest.comparePositionTo(target.roles.highest) <= 0) throw new Error('Ce membre a un rôle égal ou supérieur au tien.');
   }
 
@@ -69,9 +69,9 @@ module.exports = (bot) => {
     if (th && m) {
       const r = `Palier automatique : ${count} avertissements`;
       try {
-        if (th.action === 'timeout') { await timeout(guild, user.id, { app: true, name: 'Vigil' }, Math.max(1, th.minutes || 60) * 60000, r); auto = `exclusion ${U.human(th.minutes * 60000)}`; }
-        if (th.action === 'kick') { await kick(guild, user.id, { app: true, name: 'Vigil' }, r); auto = 'expulsion'; }
-        if (th.action === 'ban') { await ban(guild, user.id, { app: true, name: 'Vigil' }, r, 0); auto = 'bannissement'; }
+        if (th.action === 'timeout') { await timeout(guild, user.id, { app: true, name: 'Rempart' }, Math.max(1, th.minutes || 60) * 60000, r); auto = `exclusion ${U.human(th.minutes * 60000)}`; }
+        if (th.action === 'kick') { await kick(guild, user.id, { app: true, name: 'Rempart' }, r); auto = 'expulsion'; }
+        if (th.action === 'ban') { await ban(guild, user.id, { app: true, name: 'Rempart' }, r, 0); auto = 'bannissement'; }
       } catch (e) { bot.emit('log', 'palier : ' + e.message); }
     }
     return { count, auto };
@@ -179,7 +179,7 @@ module.exports = (bot) => {
     if (!m || !role) throw new Error('Membre ou rôle introuvable.');
     if (guild.members.me.roles.highest.comparePositionTo(role) <= 0) throw new Error(`Le rôle ${role.name} est au-dessus du mien.`);
     if (role.managed) throw new Error('Ce rôle est géré par une intégration.');
-    if (on) await m.roles.add(role, 'Vigil' + (actor && actor.name ? ' · ' + actor.name : '')); else await m.roles.remove(role, 'Vigil' + (actor && actor.name ? ' · ' + actor.name : ''));
+    if (on) await m.roles.add(role, 'Rempart' + (actor && actor.name ? ' · ' + actor.name : '')); else await m.roles.remove(role, 'Rempart' + (actor && actor.name ? ' · ' + actor.name : ''));
     bot.event(guild.id, on ? 'member.roleAdd' : 'member.roleRemove', m.id, { role: role.id, roleName: role.name, byName: actor && actor.name });
   }
   async function nick(guild, userId, name) {

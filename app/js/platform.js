@@ -1,4 +1,4 @@
-/* Vigil — couche plateforme : Windows (Electron), Android (Capacitor) ou navigateur. */
+/* Rempart — couche plateforme : Windows (Electron), Android (Capacitor) ou navigateur. */
 (function () {
   'use strict';
   const REPO = 'PrimeSyntaxTiktok/VIGIL';

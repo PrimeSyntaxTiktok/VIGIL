@@ -1,4 +1,4 @@
-// Vigil — commandes slash (enregistrées serveur par serveur : disponibles immédiatement) et commandes personnalisées.
+// Rempart — commandes slash (enregistrées serveur par serveur : disponibles immédiatement) et commandes personnalisées.
 'use strict';
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, MessageFlags, ChannelType } = require('discord.js');
 const U = require('./util');
@@ -12,7 +12,7 @@ function builtins() {
   const reason = (b, req = false) => b.addStringOption(o => o.setName('raison').setDescription('Raison').setRequired(req).setMaxLength(500));
   return [
     { cat: 'Général', b: S().setName('ping').setDescription('Latence du bot') },
-    { cat: 'Général', b: S().setName('aide').setDescription('Liste des commandes de Vigil') },
+    { cat: 'Général', b: S().setName('aide').setDescription('Liste des commandes de Rempart') },
     { cat: 'Général', b: S().setName('serveur').setDescription('Informations sur le serveur') },
     { cat: 'Général', b: member(S().setName('membre').setDescription('Informations sur un membre'), false) },
     { cat: 'Général', b: member(S().setName('avatar').setDescription('Afficher l’avatar d’un membre'), false) },
@@ -94,7 +94,7 @@ module.exports = (bot) => {
   const ok = (i, text, color) => i.reply(Object.assign({ embeds: [new EmbedBuilder().setColor(color || 0x22C55E).setDescription(text)] }, EPH));
 
   async function run(i) {
-    if (!i.guild) return reply(i, 'Les commandes de Vigil s’utilisent sur un serveur.');
+    if (!i.guild) return reply(i, 'Les commandes de Rempart s’utilisent sur un serveur.');
     const name = i.commandName;
     try {
       const custom = customs(i.guildId).find(c => c.name === name);
@@ -130,7 +130,7 @@ module.exports = (bot) => {
         for (const c of CATALOG.filter(c => !off.has(c.name))) (by[c.cat] = by[c.cat] || []).push(`\`/${c.name}\` ${c.description}`);
         const cust = customs(g.id);
         if (cust.length) by['Ce serveur'] = cust.map(c => `\`/${c.name}\` ${c.description || ''}`);
-        const e = new EmbedBuilder().setColor(bot.color(g.id)).setTitle('Commandes de Vigil');
+        const e = new EmbedBuilder().setColor(bot.color(g.id)).setTitle('Commandes de Rempart');
         for (const [k, v] of Object.entries(by)) e.addFields({ name: k, value: v.join('\n').slice(0, 1024) });
         return i.reply(Object.assign({ embeds: [e] }, EPH));
       }
@@ -240,7 +240,7 @@ module.exports = (bot) => {
       }
       case 'fivem': {
         const f = bot.cfg(g.id).fivem;
-        if (!f.address) return reply(i, 'Aucun serveur FiveM n’est configuré dans Vigil.');
+        if (!f.address) return reply(i, 'Aucun serveur FiveM n’est configuré dans Rempart.');
         await i.deferReply();
         const s = await bot.m.scheduler.fivemStatus(f.address);
         return i.editReply({ embeds: [new EmbedBuilder().setColor(s.online ? 0x22C55E : 0xEF4444).setTitle(f.title || s.name || 'Serveur FiveM')

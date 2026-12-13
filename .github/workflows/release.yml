@@ -1,4 +1,4 @@
-# Compile Vigil pour Windows et Android puis publie une release GitHub.
+# Compile Rempart pour Windows et Android puis publie une release GitHub.
 # Déclenché par un tag vX.Y.Z (python scripts/release.py X.Y.Z).
 # Les applications installées se mettent à jour à partir de cette release.
 name: Release
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: dist/Vigil-Setup-*.exe
+          path: dist/Rempart-Setup-*.exe
           if-no-files-found: error
 
   android:
@@ -64,7 +64,7 @@ jobs:
           ./gradlew assembleRelease --no-daemon
           VERSION=$(node -p "require('../package.json').version")
           mkdir -p ../dist
-          cp app/build/outputs/apk/release/app-release.apk "../dist/Vigil-${VERSION}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "../dist/Rempart-${VERSION}.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: android
@@ -85,11 +85,14 @@ jobs:
         run: |
           VERSION=$(node -p "require('./package.json').version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          if [ -f "release-notes/v$VERSION.md" ]; then cp "release-notes/v$VERSION.md" notes.md; else echo "Vigil $VERSION" > notes.md; fi
+          if [ -f "release-notes/v$VERSION.md" ]; then cp "release-notes/v$VERSION.md" notes.md; else echo "Rempart $VERSION" > notes.md; fi
+      - name: Copie pour les apps encore nommées Vigil (1.0.2 et avant)
+        if: steps.notes.outputs.version == '1.0.3'
+        run: cp "out/Rempart-Setup-${{ steps.notes.outputs.version }}.exe" "out/Vigil-Setup-${{ steps.notes.outputs.version }}.exe"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.notes.outputs.version }}
-          name: Vigil ${{ steps.notes.outputs.version }}
+          name: Rempart ${{ steps.notes.outputs.version }}
           body_path: notes.md
           make_latest: true
           files: out/*

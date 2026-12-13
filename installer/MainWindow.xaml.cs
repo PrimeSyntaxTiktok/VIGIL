@@ -47,15 +47,15 @@ namespace VigilSetup
 
             if (Engine.InstalledDir != null && o.Mode == Mode.Install)
             {
-                WelcomeTitle.Text = "Mettre à jour Vigil";
-                WelcomeSub.Text = "Une version de Vigil est déjà installée. Tes serveurs, tickets et appareils appairés sont conservés.";
+                WelcomeTitle.Text = "Mettre à jour Rempart";
+                WelcomeSub.Text = "Une version de Rempart est déjà installée. Tes serveurs, tickets et appareils appairés sont conservés.";
                 InstallBtnText.Text = "Mettre à jour";
             }
             if (o.Mode == Mode.Uninstall) Show(PageUninstall);
             if (o.Mode == Mode.Update)
             {
                 ProgressEyebrow.Text = "MISE À JOUR";
-                ProgressTitle.Text = "Vigil passe à la version " + Engine.Version;
+                ProgressTitle.Text = "Rempart passe à la version " + Engine.Version;
                 Show(PageProgress);
             }
         }
@@ -149,11 +149,11 @@ namespace VigilSetup
 
         void Browse_Click(object sender, RoutedEventArgs e)
         {
-            using (var dlg = new System.Windows.Forms.FolderBrowserDialog { Description = "Dossier d’installation de Vigil", ShowNewFolderButton = true })
+            using (var dlg = new System.Windows.Forms.FolderBrowserDialog { Description = "Dossier d’installation de Rempart", ShowNewFolderButton = true })
             {
                 if (dlg.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
                 var p = dlg.SelectedPath;
-                if (!p.TrimEnd('\\').EndsWith("Vigil", StringComparison.OrdinalIgnoreCase)) p = System.IO.Path.Combine(p, "Vigil");
+                if (!p.TrimEnd('\\').EndsWith("Rempart", StringComparison.OrdinalIgnoreCase)) p = System.IO.Path.Combine(p, "Rempart");
                 DirBox.Text = p;
             }
         }
@@ -189,7 +189,7 @@ namespace VigilSetup
                     Close();
                     return;
                 }
-                DoneSub.Text = desktop ? "Retrouve Vigil dans le menu Démarrer et sur ton Bureau." : "Retrouve Vigil dans le menu Démarrer.";
+                DoneSub.Text = desktop ? "Retrouve Rempart dans le menu Démarrer et sur ton Bureau." : "Retrouve Rempart dans le menu Démarrer.";
                 Show(PageDone);
                 CheckPath.BeginAnimation(Shape.StrokeDashOffsetProperty, new DoubleAnimation(12, 0, TimeSpan.FromMilliseconds(650)) { BeginTime = TimeSpan.FromMilliseconds(250), EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
             }
@@ -197,7 +197,7 @@ namespace VigilSetup
             {
                 busy = false;
                 CloseBtn.IsEnabled = true;
-                ShowError(ex is UnauthorizedAccessException ? "Accès refusé au dossier d’installation. Fermez Vigil puis réessayez, ou choisissez un autre dossier." : ex.Message);
+                ShowError(ex is UnauthorizedAccessException ? "Accès refusé au dossier d’installation. Fermez Rempart puis réessayez, ou choisissez un autre dossier." : ex.Message);
             }
         }
 
@@ -208,7 +208,7 @@ namespace VigilSetup
             CloseBtn.IsEnabled = false;
             bool removeData = RemoveDataCheck.IsChecked == true;
             ProgressEyebrow.Text = "DÉSINSTALLATION";
-            ProgressTitle.Text = "Suppression de Vigil";
+            ProgressTitle.Text = "Suppression de Rempart";
             shownProgress = 0;
             Show(PageProgress);
             var dir = installDir;
@@ -216,7 +216,7 @@ namespace VigilSetup
             {
                 await Task.Run(() => Engine.Uninstall(dir, removeData, (p, s) => Dispatcher.BeginInvoke(new Action(() => SetProgress(p, s)))));
                 await Task.Delay(400);
-                DoneTitle.Text = "Vigil a été désinstallé";
+                DoneTitle.Text = "Rempart a été désinstallé";
                 DoneSub.Text = "Tes téléphones appairés ne pourront plus piloter ce PC.";
                 LaunchBtn.Content = "Fermer";
                 LaunchBtn.Click -= Launch_Click;

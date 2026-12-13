@@ -1,7 +1,7 @@
 <Window x:Class="VigilSetup.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Vigil" Width="916" Height="596"
+        Title="Rempart" Width="916" Height="596"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
         FontFamily="{StaticResource UiFont}" TextOptions.TextFormattingMode="Display"
@@ -68,7 +68,7 @@
               <Image.RenderTransform><TranslateTransform x:Name="Float"/></Image.RenderTransform>
             </Image>
           </Grid>
-          <TextBlock Text="Vigil" FontSize="46" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+          <TextBlock Text="Rempart" FontSize="46" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" Margin="0,6,0,0"/>
           <TextBlock Text="Tes serveurs, sous bonne garde." FontSize="15" Foreground="#A9B4C4" HorizontalAlignment="Center" Margin="0,4,0,0"/>
         </StackPanel>
         <TextBlock x:Name="HeroVersion" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,24" FontSize="12" Foreground="#66707F"/>
@@ -94,7 +94,7 @@
             <TextBlock Text="INSTALLATION" FontSize="11" FontWeight="SemiBold" Foreground="#9B7BFF" Margin="2,0,0,10">
               <TextBlock.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="0" Color="#9B7BFF" Opacity="0.7"/></TextBlock.Effect>
             </TextBlock>
-            <TextBlock x:Name="WelcomeTitle" Text="Bienvenue dans Vigil" FontSize="34" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+            <TextBlock x:Name="WelcomeTitle" Text="Bienvenue dans Rempart" FontSize="34" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
             <TextBlock x:Name="WelcomeSub" Text="Le bot Discord qui veille sur tous tes serveurs, piloté depuis ton PC et ton téléphone." FontSize="15" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
 
             <StackPanel x:Name="Features" Margin="0,30,0,0">
@@ -125,7 +125,7 @@
                 </Border>
                 <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
                   <TextBlock Text="Sur PC et Android" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
-                  <TextBlock Text="Vigil démarre avec Windows et lance le bot tout seul." FontSize="12.5" Foreground="{StaticResource MutedBrush}"/>
+                  <TextBlock Text="Rempart démarre avec Windows et lance le bot tout seul." FontSize="12.5" Foreground="{StaticResource MutedBrush}"/>
                 </StackPanel>
               </Grid>
             </StackPanel>
@@ -147,7 +147,7 @@
           <StackPanel VerticalAlignment="Bottom">
             <Button x:Name="InstallBtn" Style="{StaticResource PrimaryButton}" Click="Install_Click">
               <StackPanel Orientation="Horizontal">
-                <TextBlock x:Name="InstallBtnText" Text="Installer Vigil" VerticalAlignment="Center"/>
+                <TextBlock x:Name="InstallBtnText" Text="Installer Rempart" VerticalAlignment="Center"/>
                 <Path Data="M0,5 H12 M7,0 L12,5 L7,10" Stroke="White" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Margin="10,1,0,0" VerticalAlignment="Center"/>
               </StackPanel>
             </Button>
@@ -162,7 +162,7 @@
         <Grid x:Name="PageProgress" Margin="52,64,52,40" Visibility="Collapsed">
           <StackPanel VerticalAlignment="Center">
             <TextBlock x:Name="ProgressEyebrow" Text="INSTALLATION EN COURS" FontSize="11" FontWeight="SemiBold" Foreground="#9B7BFF" Margin="2,0,0,10"/>
-            <TextBlock x:Name="ProgressTitle" Text="Installation de Vigil" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
+            <TextBlock x:Name="ProgressTitle" Text="Installation de Rempart" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" TextWrapping="Wrap"/>
             <StackPanel Orientation="Horizontal" Margin="0,40,0,0">
               <TextBlock x:Name="Percent" Text="0" FontSize="72" FontWeight="SemiBold" Foreground="White">
                 <TextBlock.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="0" Color="#9B7BFF" Opacity="0.8"/></TextBlock.Effect>
@@ -199,11 +199,11 @@
               <Ellipse Stroke="#40FFFFFF" StrokeThickness="1"/>
               <Path x:Name="CheckPath" Data="M28,49 L42,63 L69,34" Stroke="White" StrokeThickness="6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" StrokeDashArray="12 12" StrokeDashOffset="12"/>
             </Grid>
-            <TextBlock x:Name="DoneTitle" Text="Vigil est prêt" FontSize="34" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,30,0,0"/>
-            <TextBlock x:Name="DoneSub" Text="Retrouve Vigil dans le menu Démarrer et sur ton Bureau." FontSize="15" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+            <TextBlock x:Name="DoneTitle" Text="Rempart est prêt" FontSize="34" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" Margin="0,30,0,0"/>
+            <TextBlock x:Name="DoneSub" Text="Retrouve Rempart dans le menu Démarrer et sur ton Bureau." FontSize="15" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0" TextWrapping="Wrap"/>
           </StackPanel>
           <StackPanel VerticalAlignment="Bottom">
-            <Button x:Name="LaunchBtn" Style="{StaticResource PrimaryButton}" Click="Launch_Click" Content="Ouvrir Vigil"/>
+            <Button x:Name="LaunchBtn" Style="{StaticResource PrimaryButton}" Click="Launch_Click" Content="Ouvrir Rempart"/>
             <Button x:Name="FinishBtn" Style="{StaticResource LinkButton}" Content="Fermer" HorizontalAlignment="Center" Margin="0,16,0,0" Click="Close_Click"/>
           </StackPanel>
         </Grid>
@@ -212,7 +212,7 @@
         <Grid x:Name="PageUninstall" Margin="52,64,52,40" Visibility="Collapsed">
           <StackPanel VerticalAlignment="Top">
             <TextBlock Text="DÉSINSTALLATION" FontSize="11" FontWeight="SemiBold" Foreground="#FF6B8B" Margin="2,0,0,10"/>
-            <TextBlock Text="Désinstaller Vigil ?" FontSize="34" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
+            <TextBlock Text="Désinstaller Rempart ?" FontSize="34" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}"/>
             <TextBlock Text="Le bot s’arrêtera. Les réglages de tes serveurs restent sur ce PC sauf si tu les effaces." FontSize="15" Foreground="{StaticResource MutedBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
             <Border Margin="0,30,0,0" Padding="16" CornerRadius="16" Background="#0AFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1">
               <CheckBox x:Name="RemoveDataCheck" Style="{StaticResource Switch}" Content="Effacer aussi les réglages de cet ordinateur"/>

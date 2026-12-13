@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Publie une nouvelle version de Vigil.
+"""Publie une nouvelle version de Rempart.
 Usage : python scripts/release.py 1.0.1
   1. met à jour la version (package.json, app, Android) ;
   2. vérifie que release-notes/v1.0.1.md existe ;
@@ -28,7 +28,7 @@ def run(*cmd):
 
 run('node', 'scripts/sync-version.js')
 run('git', 'add', '-A')
-run('git', '-c', 'user.name=PrimeSyntaxTiktok', '-c', 'user.email=PrimeSyntaxTiktok@users.noreply.github.com', 'commit', '-m', f'Vigil v{v}' + chr(10) * 2 + 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>')
+run('git', '-c', 'user.name=PrimeSyntaxTiktok', '-c', 'user.email=PrimeSyntaxTiktok@users.noreply.github.com', 'commit', '-m', f'Rempart v{v}' + chr(10) * 2 + 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>')
 run('git', 'tag', f'v{v}')
 run('git', 'push', 'origin', 'main')
 run('git', 'push', 'origin', f'v{v}')

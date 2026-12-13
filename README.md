@@ -1,4 +1,4 @@
-# Vigil
+# Rempart
 
 Le bot Discord qui veille sur tous tes serveurs, piloté depuis une application Windows et Android.
 

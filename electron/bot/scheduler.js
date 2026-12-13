@@ -1,4 +1,4 @@
-// Vigil — tâches planifiées : messages programmés, salons compteurs, statut d'un serveur FiveM.
+// Rempart — tâches planifiées : messages programmés, salons compteurs, statut d'un serveur FiveM.
 'use strict';
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType } = require('discord.js');
 const U = require('./util');
@@ -42,7 +42,7 @@ module.exports = (bot) => {
     if (!ch) throw new Error('Salon introuvable.');
     const m = await ch.messages.fetch(messageId).catch(() => null);
     if (!m) throw new Error('Message introuvable (vérifie l’identifiant).');
-    if (m.author.id !== bot.client.user.id) throw new Error('Vigil ne peut modifier que ses propres messages.');
+    if (m.author.id !== bot.client.user.id) throw new Error('Rempart ne peut modifier que ses propres messages.');
     await m.edit(messagePayload(guild, payload));
   }
 
@@ -82,12 +82,12 @@ module.exports = (bot) => {
         const ch = g.channels.cache.get(it.channel);
         if (!ch) continue;
         const name = String(it.template || '{members}').replace(/\{(\w+)\}/g, (a, k) => (k in values ? String(values[k]) : a)).slice(0, 100);
-        if (ch.name !== name) await ch.setName(name, 'Vigil : compteur').catch(() => {});
+        if (ch.name !== name) await ch.setName(name, 'Rempart : compteur').catch(() => {});
       }
     }
   }
   async function createCounter(guild, template) {
-    const ch = await guild.channels.create({ name: template.replace(/\{\w+\}/g, '…').slice(0, 100), type: ChannelType.GuildVoice, permissionOverwrites: [{ id: guild.roles.everyone.id, deny: ['Connect'] }], reason: 'Vigil : compteur' });
+    const ch = await guild.channels.create({ name: template.replace(/\{\w+\}/g, '…').slice(0, 100), type: ChannelType.GuildVoice, permissionOverwrites: [{ id: guild.roles.everyone.id, deny: ['Connect'] }], reason: 'Rempart : compteur' });
     return ch.id;
   }
 
@@ -95,7 +95,7 @@ module.exports = (bot) => {
   async function getJson(url, ms) {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), ms || 5000);
-    try { const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'Vigil' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); }
+    try { const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'Rempart' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); } finally { clearTimeout(t); }
   }
   const strip = s => String(s || '').replace(/\^[0-9]/g, '').replace(/~[a-zA-Z]~/g, '').trim();
   async function fivemStatus(address) {

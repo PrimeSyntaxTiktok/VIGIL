@@ -38,7 +38,7 @@ namespace VigilSetup
             }
             else if (o.Snapshot == null && !Engine.HasPayload)
             {
-                MessageBox.Show("Ce programme d’installation est incomplet. Téléchargez-le à nouveau depuis GitHub.", "Vigil", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Ce programme d’installation est incomplet. Téléchargez-le à nouveau depuis GitHub.", "Rempart", MessageBoxButton.OK, MessageBoxImage.Error);
                 Shutdown();
                 return;
             }

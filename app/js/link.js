@@ -1,4 +1,4 @@
-/* Vigil — liaison avec le hub du PC (WebSocket), appairage, PC mémorisés et recherche sur le réseau local. */
+/* Rempart — liaison avec le hub du PC (WebSocket), appairage, PC mémorisés et recherche sur le réseau local. */
 (function () {
   'use strict';
   const KEY = 'vigil.hosts';

@@ -1,4 +1,4 @@
-// Vigil — niveaux : XP par message (avec délai), multiplicateurs, annonces de passage de niveau, rôles de récompense.
+// Rempart — niveaux : XP par message (avec délai), multiplicateurs, annonces de passage de niveau, rôles de récompense.
 'use strict';
 const { EmbedBuilder } = require('discord.js');
 const U = require('./util');
@@ -40,8 +40,8 @@ module.exports = (bot) => {
       const drop = cfg.stack ? [] : earned.slice(0, -1).map(r => r.role).filter(id => member.roles.cache.has(id));
       try {
         const missing = give.filter(id => !member.roles.cache.has(id));
-        if (missing.length) await member.roles.add(missing, 'Vigil : récompense de niveau');
-        if (drop.length) await member.roles.remove(drop, 'Vigil : récompense remplacée');
+        if (missing.length) await member.roles.add(missing, 'Rempart : récompense de niveau');
+        if (drop.length) await member.roles.remove(drop, 'Rempart : récompense remplacée');
       } catch (e) { bot.emit('log', 'récompense de niveau : ' + e.message); }
     }
     if (cfg.announce === 'off') return;

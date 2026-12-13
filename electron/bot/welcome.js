@@ -1,4 +1,4 @@
-// Vigil — accueil : message de bienvenue, message privé, départs, rôles automatiques et vérification par bouton.
+// Rempart — accueil : message de bienvenue, message privé, départs, rôles automatiques et vérification par bouton.
 'use strict';
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags } = require('discord.js');
 const U = require('./util');
@@ -13,7 +13,7 @@ module.exports = (bot) => {
     if (cfg.autorole.enabled) {
       const roles = (member.user.bot ? cfg.autorole.botRoles : cfg.autorole.roles).filter(r => g.roles.cache.has(r));
       if (roles.length) {
-        const give = () => member.roles.add(roles, 'Vigil : rôles automatiques').catch(e => bot.emit('log', 'rôles auto : ' + e.message));
+        const give = () => member.roles.add(roles, 'Rempart : rôles automatiques').catch(e => bot.emit('log', 'rôles auto : ' + e.message));
         if (cfg.autorole.delay > 0) setTimeout(give, cfg.autorole.delay * 1000); else await give();
       }
     }
@@ -86,8 +86,8 @@ module.exports = (bot) => {
     if (!role) return i.reply(Object.assign({ content: 'Le rôle de vérification n’est pas configuré. Préviens l’équipe.' }, eph));
     if (i.member.roles.cache.has(role.id)) return i.reply(Object.assign({ content: '✅ Tu es déjà vérifié.' }, eph));
     try {
-      await i.member.roles.add(role, 'Vigil : vérification');
-      if (v.removeRole && i.member.roles.cache.has(v.removeRole)) await i.member.roles.remove(v.removeRole, 'Vigil : vérification terminée').catch(() => {});
+      await i.member.roles.add(role, 'Rempart : vérification');
+      if (v.removeRole && i.member.roles.cache.has(v.removeRole)) await i.member.roles.remove(v.removeRole, 'Rempart : vérification terminée').catch(() => {});
       bot.event(i.guildId, 'member.verify', i.user.id, { tag: i.user.tag });
       return i.reply(Object.assign({ content: `✅ Bienvenue ! Tu as maintenant le rôle **${role.name}**.` }, eph));
     } catch (e) {

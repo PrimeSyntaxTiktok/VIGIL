@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Première publication de Vigil sur GitHub (à lancer une seule fois, par toi) :
+"""Première publication de Rempart sur GitHub (à lancer une seule fois, par toi) :
   1. crée le dépôt public PrimeSyntaxTiktok/VIGIL s'il n'existe pas ;
   2. pousse la branche main ;
   3. copie la clé de signature Android (signing/) dans les secrets du dépôt ;

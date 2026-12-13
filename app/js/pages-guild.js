@@ -1,4 +1,4 @@
-/* Vigil — pages d'un serveur : vue d'ensemble, membres, tickets, modération. */
+/* Rempart — pages d'un serveur : vue d'ensemble, membres, tickets, modération. */
 (function () {
   'use strict';
   const { $, $$, esc, I, h, S, call, act, toast, num, ago, dur, date, dateTime, time, modal, confirm, ask } = V;
@@ -20,7 +20,7 @@
     'member.roleRemove': ['tag', '', e => `<b>${nm(e)}</b> a perdu un rôle`],
     'member.dm': ['send', 'blue', e => `Message privé envoyé à <b>${nm(e)}</b>${by(e)}`],
     'message.delete': ['trash', '', e => `Message de <b>${nm(e)}</b> supprimé`],
-    'message.sent': ['send', 'blue', () => 'Message envoyé par Vigil'],
+    'message.sent': ['send', 'blue', () => 'Message envoyé par Rempart'],
     'schedule.sent': ['calendar', 'blue', () => 'Message programmé envoyé'],
     'ticket.open': ['ticket', 'brand', e => `<b>${nm(e)}</b> a ouvert le ticket <b>#${esc(String((e.data && e.data.number) || '').padStart(4, '0'))}</b>`],
     'ticket.claim': ['hand', 'blue', e => `Ticket pris en charge par <b>${nm(e)}</b>`],
@@ -53,7 +53,7 @@
     'fivem.up': ['game', 'green', () => 'Serveur FiveM en ligne'],
     'fivem.down': ['game', 'red', () => 'Serveur FiveM hors ligne'],
     'command': ['slash', '', e => `<b>${nm(e)}</b> a utilisé <span class="mono">/${esc(e.data && e.data.name)}</span>`],
-    'bot.join': ['bot', 'brand', () => 'Vigil a rejoint le serveur'],
+    'bot.join': ['bot', 'brand', () => 'Rempart a rejoint le serveur'],
   };
   function evEl(e, fresh) {
     const d = EV[e.kind] || ['activity', '', () => esc(e.kind)];
@@ -79,14 +79,14 @@
       root.classList.add('stack');
       const hero = h(`<div class="hero">${g.banner || g.icon ? `<div class="hb" style="background-image:url('${esc(g.banner || g.icon)}')"></div>` : ''}<div class="hero-in">
         <div class="big-av">${g.icon ? `<img src="${esc(g.icon)}" alt="">` : `<div class="ph">${esc(V.initials(g.name))}</div>`}</div>
-        <div style="min-width:0"><h2 class="ell">${esc(g.name)}</h2><p>Créé le ${esc(date(o.created))} · Vigil présent depuis ${esc(dur(Date.now() - g.joined))}${g.tier ? ` · Niveau de boost ${g.tier}` : ''}</p>
+        <div style="min-width:0"><h2 class="ell">${esc(g.name)}</h2><p>Créé le ${esc(date(o.created))} · Rempart présent depuis ${esc(dur(Date.now() - g.joined))}${g.tier ? ` · Niveau de boost ${g.tier}` : ''}</p>
         <div class="row wrap" style="margin-top:12px;gap:8px"><span class="tag">${I('hash')}${num(o.channels)} salons</span><span class="tag">${I('tag')}${num(o.roles)} rôles</span>${g.boosts ? `<span class="tag brand">${I('sparkle')}${g.boosts} boosts</span>` : ''}${g.admin ? `<span class="tag ok">${I('crown')}Administrateur</span>` : ''}</div></div>
         <div class="ha"></div></div></div>`);
       const lock = h(`<button class="btn" type="button">${I('shield')}Confinement</button>`);
       lock.addEventListener('click', () => lockdown(ctx.g));
       $('.ha', hero).appendChild(lock);
       root.appendChild(hero);
-      if (o.missing.length) root.appendChild(h(`<div class="note warn"><span>${I('alert')}</span><div class="grow"><div><b>Permissions manquantes</b> : ${o.missing.map(p => esc(PERM[p] || p)).join(', ')}.</div><div>Donne le rôle de Vigil plus haut dans la liste des rôles, ou la permission Administrateur, pour que tout fonctionne.</div></div></div>`));
+      if (o.missing.length) root.appendChild(h(`<div class="note warn"><span>${I('alert')}</span><div class="grow"><div><b>Permissions manquantes</b> : ${o.missing.map(p => esc(PERM[p] || p)).join(', ')}.</div><div>Donne le rôle de Rempart plus haut dans la liste des rôles, ou la permission Administrateur, pour que tout fonctionne.</div></div></div>`));
       const st = o.stats;
       const sum = k => st.reduce((a, d) => a + d[k], 0);
       const k = h(`<div class="grid g4">
@@ -234,7 +234,7 @@
       A('logout', 'Expulser', async () => { const r = await ask('Expulser ' + (mb ? mb.name : u.name), [{ k: 'reason', l: 'Raison', t: 'textarea' }], 'Expulser', { icon: 'logout', danger: true }); if (r) run({ action: 'kick', reason: r.reason }, 'Membre expulsé'); }, 'red', p.kickable);
       if (p.banned) A('unlock', 'Débannir', () => run({ action: 'unban' }, 'Membre débanni'));
       else A('ban', 'Bannir', async () => { const r = await ask('Bannir ' + (mb ? mb.name : u.name), [{ k: 'minutes', l: 'Durée', t: 'select', v: '0', opts: [['0', 'Définitif'], ['60', '1 heure'], ['1440', '1 jour'], ['10080', '1 semaine'], ['43200', '30 jours']] }, { k: 'days', l: 'Supprimer ses messages', t: 'select', v: '0', opts: [['0', 'Non'], ['1', 'Dernières 24 h'], ['7', '7 derniers jours']] }, { k: 'reason', l: 'Raison', t: 'textarea' }], 'Bannir', { icon: 'ban', danger: true }); if (r) run({ action: 'ban', minutes: Number(r.minutes) || 0, days: Number(r.days), reason: r.reason }, 'Membre banni'); }, 'red', p.bannable);
-      A('send', 'Message privé', async () => { const r = await ask('Message privé', [{ k: 'text', l: 'Message', t: 'textarea', req: true, ph: 'Envoyé par Vigil au nom de l’équipe' }], 'Envoyer', { icon: 'send' }); if (r) run({ action: 'dm', text: r.text }, 'Message envoyé'); }, '', !u.bot);
+      A('send', 'Message privé', async () => { const r = await ask('Message privé', [{ k: 'text', l: 'Message', t: 'textarea', req: true, ph: 'Envoyé par Rempart au nom de l’équipe' }], 'Envoyer', { icon: 'send' }); if (r) run({ action: 'dm', text: r.text }, 'Message envoyé'); }, '', !u.bot);
       A('edit', 'Pseudo', async () => { const r = await ask('Changer le pseudo', [{ k: 'nick', l: 'Pseudo sur le serveur', v: mb.name === u.name ? '' : mb.name, max: 32, ph: 'Vide = pseudo d’origine' }], 'Valider', { icon: 'edit' }); if (r) run({ action: 'nick', nick: r.nick }, 'Pseudo modifié'); }, '', !!(mb && p.manageable));
       A('trophy', 'XP', async () => { const r = await ask('Modifier l’XP', [{ k: 'xp', l: 'XP total', t: 'number', v: L.xp, min: 0 }], 'Valider', { icon: 'trophy' }); if (r) run({ action: 'xp', xp: r.xp }, 'XP mis à jour'); });
       A('check', 'Pardonner', () => run({ action: 'clearwarns' }, 'Avertissements effacés'), '', p.warns > 0);
@@ -600,7 +600,7 @@
       l.innerHTML = ''; l.appendChild(V.loader());
       const rows = await call('sanctions.list', { g, kind: kind || undefined }).catch(e => { toast(e.message, 'error'); return []; });
       l.innerHTML = '';
-      if (!rows.length) l.appendChild(h(V.empty('shieldCheck', 'Aucune sanction', 'Les sanctions données avec Vigil (commandes ou appli) apparaissent ici.')));
+      if (!rows.length) l.appendChild(h(V.empty('shieldCheck', 'Aucune sanction', 'Les sanctions données avec Rempart (commandes ou appli) apparaissent ici.')));
       rows.forEach(s => { const r = sanctionRow(s, g, load, true); r.style.borderTop = '1px solid var(--line)'; l.appendChild(r); });
       if (l.firstElementChild) l.firstElementChild.style.borderTop = '0';
     }
@@ -641,7 +641,7 @@
       { sec: 'Équipe', desc: 'Rôles autorisés à utiliser les commandes de modération et à voir les tickets.', items: [
         { t: 'custom', render: (d, put, m, changed) => staffRoles(m, changed) },
       ] },
-    ], { title: 'Modération', icon: 'shield', desc: 'Avertissements, exclusions et bannissements, depuis Discord ou depuis Vigil.', toggle: false });
+    ], { title: 'Modération', icon: 'shield', desc: 'Avertissements, exclusions et bannissements, depuis Discord ou depuis Rempart.', toggle: false });
   }
   function thresholds(d, changed) {
     const w = h('<div class="stack" style="gap:8px"></div>');

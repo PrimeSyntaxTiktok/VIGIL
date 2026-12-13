@@ -1,4 +1,4 @@
-// Vigil — configuration par défaut d'un serveur. Chaque module peut être activé, désactivé et réglé depuis l'app.
+// Rempart — configuration par défaut d'un serveur. Chaque module peut être activé, désactivé et réglé depuis l'app.
 'use strict';
 
 function defaults() {

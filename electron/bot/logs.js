@@ -1,4 +1,4 @@
-// Vigil — journaux : messages supprimés / modifiés, arrivées, départs, rôles, pseudos, bans, vocal, salons, rôles, invitations.
+// Rempart — journaux : messages supprimés / modifiés, arrivées, départs, rôles, pseudos, bans, vocal, salons, rôles, invitations.
 'use strict';
 const { EmbedBuilder, AuditLogEvent } = require('discord.js');
 const U = require('./util');

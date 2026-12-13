@@ -1,13 +1,13 @@
-# Construit dist/Vigil-Setup-<version>.exe :
+# Construit dist/Rempart-Setup-<version>.exe :
 #   installateur WPF + archive zip de dist/win-unpacked + longueur (Int64) + "VIGILPK1"
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $pkg = Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
 $version = $pkg.version
 $unpacked = Join-Path $root 'dist\win-unpacked'
-if (-not (Test-Path (Join-Path $unpacked 'Vigil.exe'))) { throw "dist\win-unpacked\Vigil.exe introuvable : lancez d'abord npm run dist:app" }
+if (-not (Test-Path (Join-Path $unpacked 'Rempart.exe'))) { throw "dist\win-unpacked\Rempart.exe introuvable : lancez d'abord npm run dist:app" }
 
-Write-Host "Installateur Vigil $version"
+Write-Host "Installateur Rempart $version"
 dotnet build (Join-Path $PSScriptRoot 'VigilSetup.csproj') -c Release -nologo -v q "-p:Version=$version"
 if ($LASTEXITCODE -ne 0) { throw 'Echec de la compilation de l''installateur' }
 $stub = Join-Path $PSScriptRoot 'bin\Release\net48\VigilSetup.exe'
@@ -17,7 +17,7 @@ $zip = Join-Path $root 'dist\payload.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 [System.IO.Compression.ZipFile]::CreateFromDirectory($unpacked, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 
-$out = Join-Path $root "dist\Vigil-Setup-$version.exe"
+$out = Join-Path $root "dist\Rempart-Setup-$version.exe"
 $fs = [System.IO.File]::Create($out)
 try {
     $s = [System.IO.File]::OpenRead($stub); $s.CopyTo($fs); $s.Dispose()

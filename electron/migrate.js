@@ -1,4 +1,4 @@
-// Vigil — import depuis l'ancien bot « ZelyRP Control » (Python) : jeton, réglages des serveurs, tickets, avertissements, panneaux publiés.
+// Rempart — import depuis l'ancien bot « ZelyRP Control » (Python) : jeton, réglages des serveurs, tickets, avertissements, panneaux publiés.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -47,7 +47,7 @@ function detect(dir = DEFAULT_DIR) {
   return { found: true, dir, hasToken: !!env.DISCORD_TOKEN, guilds, tickets, warnings };
 }
 
-/** Traduit la configuration d'un serveur de l'ancien format vers celui de Vigil. */
+/** Traduit la configuration d'un serveur de l'ancien format vers celui de Rempart. */
 function convert(old, env) {
   const c = defaults();
   const staff = ids(old.ticket_support_role_id);
@@ -94,8 +94,8 @@ function convert(old, env) {
 }
 
 /**
- * Importe tout dans le stockage de Vigil. Renvoie le jeton (à chiffrer par l'appelant) et un résumé.
- * overwrite : remplace la configuration d'un serveur déjà réglé dans Vigil.
+ * Importe tout dans le stockage de Rempart. Renvoie le jeton (à chiffrer par l'appelant) et un résumé.
+ * overwrite : remplace la configuration d'un serveur déjà réglé dans Rempart.
  */
 function run(store, dir = DEFAULT_DIR, overwrite = false) {
   const info = detect(dir);

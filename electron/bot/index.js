@@ -1,4 +1,4 @@
-// Vigil — le bot Discord : connexion, événements, interactions et tâches de fond. Gère autant de serveurs que nécessaire.
+// Rempart — le bot Discord : connexion, événements, interactions et tâches de fond. Gère autant de serveurs que nécessaire.
 'use strict';
 const { EventEmitter } = require('events');
 const { Client, GatewayIntentBits, Partials, Events, ActivityType, PermissionFlagsBits, OAuth2Scopes } = require('discord.js');
@@ -69,7 +69,7 @@ class Bot extends EventEmitter {
   /* ───────── Connexion ───────── */
   async start(token) {
     if (token) this.token = token;
-    if (!this.token) { this.setStatus('stopped', 'Aucun token : colle le token de ton bot dans Vigil.'); return; }
+    if (!this.token) { this.setStatus('stopped', 'Aucun token : colle le token de ton bot dans Rempart.'); return; }
     await this.stop(true);
     this.setStatus('connecting');
     for (let i = 0; i < INTENT_SETS.length; i++) {

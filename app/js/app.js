@@ -1,4 +1,4 @@
-/* Vigil — démarrage, navigation et flux temps réel. */
+/* Rempart — démarrage, navigation et flux temps réel. */
 (function () {
   'use strict';
   const { $, $$, esc, I, h, S, toast } = V;
@@ -57,7 +57,7 @@
     if (!head) return;
     const g = V.guild();
     if (g) head.innerHTML = `<span class="gi">${V.guildIcon(g)}</span><div class="gn"><b>${esc(g.name)}</b><small>${V.num(g.members)} membres</small></div>`;
-    else head.innerHTML = `<span class="gi" style="background:linear-gradient(160deg,#1B1238,#0B0918);border:1px solid rgba(167,139,250,.25)">${window.Mark(22)}</span><div class="gn"><b>Vigil</b><small>${S.local ? 'Sur ce PC' : esc((Link.info && Link.info.name) || 'PC')}</small></div>`;
+    else head.innerHTML = `<span class="gi" style="background:linear-gradient(160deg,#1B1238,#0B0918);border:1px solid rgba(167,139,250,.25)">${window.Mark(22)}</span><div class="gn"><b>Rempart</b><small>${S.local ? 'Sur ce PC' : esc((Link.info && Link.info.name) || 'PC')}</small></div>`;
     nav.innerHTML = '';
     (g ? NAV_GUILD : NAV_HOME).forEach(([sec, items]) => {
       if (sec) nav.appendChild(h(`<div class="nav-sec">${esc(sec)}</div>`));
@@ -79,14 +79,14 @@
     const b = S.bot || {};
     const u = b.user;
     const st = { online: 'En ligne', connecting: 'Connexion…', error: 'Erreur', stopped: 'Arrêté' }[b.state] || 'Arrêté';
-    c.innerHTML = `<span class="av">${u && u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : `<span class="ph">${window.Mark(20)}</span>`}<span class="sdot ${esc(b.state || '')}"></span></span><div><b>${esc(u ? u.name : 'Vigil')}</b><small>${esc(st)}${b.state === 'online' && b.ping != null ? ' · ' + b.ping + ' ms' : ''}</small></div>${I('chevron')}`;
+    c.innerHTML = `<span class="av">${u && u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : `<span class="ph">${window.Mark(20)}</span>`}<span class="sdot ${esc(b.state || '')}"></span></span><div><b>${esc(u ? u.name : 'Rempart')}</b><small>${esc(st)}${b.state === 'online' && b.ping != null ? ' · ' + b.ping + ' ms' : ''}</small></div>${I('chevron')}`;
   }
   function top(title) {
     const g = V.guild();
     $('.top h1').textContent = title;
     $('.top .crumb').textContent = g && S.page !== 'overview' ? g.name : '';
     $('.top .acts').innerHTML = '';
-    document.title = g ? `${title} · ${g.name} · Vigil` : 'Vigil';
+    document.title = g ? `${title} · ${g.name} · Rempart` : 'Rempart';
   }
   function badges() { rail(); }
 
@@ -222,7 +222,7 @@
         Link.connect({ host: `127.0.0.1:${i.port}`, token: i.token, local: true });
       } catch (e) {
         reveal();
-        document.body.appendChild(h(`<div class="connect"><div class="connect-in">${V.empty('alert', 'Vigil n’a pas pu démarrer', e.message || String(e))}</div></div>`));
+        document.body.appendChild(h(`<div class="connect"><div class="connect-in">${V.empty('alert', 'Rempart n’a pas pu démarrer', e.message || String(e))}</div></div>`));
       }
       if (Platform.desktop.onGoto) Platform.desktop.onGoto(d => go(d.g, d.page));
       return;

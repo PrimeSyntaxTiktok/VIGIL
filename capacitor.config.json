@@ -1,6 +1,6 @@
 {
   "appId": "com.primesyntax.vigil",
-  "appName": "Vigil",
+  "appName": "Rempart",
   "webDir": "app",
   "server": {
     "androidScheme": "http"

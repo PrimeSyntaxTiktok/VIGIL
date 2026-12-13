@@ -1,4 +1,4 @@
-// Vigil — tickets : panneau, types avec questionnaire, salons privés, prise en charge, fermeture, transcripts, avis, réouverture.
+// Rempart — tickets : panneau, types avec questionnaire, salons privés, prise en charge, fermeture, transcripts, avis, réouverture.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -131,7 +131,7 @@ module.exports = (bot) => {
     const created = await guild.channels.create({
       name: '🎫 Tickets', type: ChannelType.GuildCategory,
       permissionOverwrites: [{ id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] }, { id: guild.members.me.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ManageChannels] }],
-      reason: 'Vigil : catégorie des tickets',
+      reason: 'Rempart : catégorie des tickets',
     });
     bot.store.patchConfig(guild.id, 'tickets', { category: created.id });
     return created;
@@ -160,7 +160,7 @@ module.exports = (bot) => {
     for (const r of new Set(staffRoles(guild.id).concat(Array.isArray(type.roles) ? type.roles : []))) if (guild.roles.cache.has(r)) overwrites.push({ id: r, allow: allowUser.concat([PermissionFlagsBits.ManageMessages]) });
     let ch;
     try {
-      ch = await guild.channels.create({ name, type: ChannelType.GuildText, parent: cat.id, permissionOverwrites: overwrites, topic: `Ticket #${String(number).padStart(4, '0')} · ${type.label} · ${user.id}`, reason: 'Vigil : ticket ' + type.label });
+      ch = await guild.channels.create({ name, type: ChannelType.GuildText, parent: cat.id, permissionOverwrites: overwrites, topic: `Ticket #${String(number).padStart(4, '0')} · ${type.label} · ${user.id}`, reason: 'Rempart : ticket ' + type.label });
     } catch (e) {
       throw new Error(e.code === 50013 ? 'Le bot n’a pas la permission de créer des salons.' : 'Discord a refusé la création du salon.');
     }
@@ -194,7 +194,7 @@ module.exports = (bot) => {
     )];
   }
 
-  /* ───────── Tickets d'avant Vigil (ZelyRP Control) ───────── */
+  /* ───────── Tickets d'avant Rempart (ZelyRP Control) ───────── */
   function ensure(channel) {
     let t = store.ticket(channel.id);
     if (t || !channel.guild) return t;
@@ -246,7 +246,7 @@ module.exports = (bot) => {
 
     if (cfg.deleteOnClose) {
       await channel.send({ embeds: [new EmbedBuilder().setColor(0xEF4444).setDescription(`🔒 Ticket fermé par ${who}. Suppression dans ${cfg.deleteDelay || 10} s.`)], allowedMentions: { parse: [] } }).catch(() => {});
-      setTimeout(() => { channel.delete('Vigil : ticket fermé').catch(() => {}); store.ticketUpdate(channel.id, { status: 'deleted' }); }, Math.max(3, cfg.deleteDelay || 10) * 1000);
+      setTimeout(() => { channel.delete('Rempart : ticket fermé').catch(() => {}); store.ticketUpdate(channel.id, { status: 'deleted' }); }, Math.max(3, cfg.deleteDelay || 10) * 1000);
       return;
     }
     try { await channel.permissionOverwrites.edit(t.user_id, { ViewChannel: false, SendMessages: false }); } catch (e) { /* membre parti */ }
@@ -277,7 +277,7 @@ module.exports = (bot) => {
     if (!t.transcript && cfgOf(guild.id).transcripts) { try { const f = await writeTranscript(channel, t); store.ticketUpdate(channel.id, { transcript: f }); } catch (e) { /* */ } }
     store.ticketUpdate(channel.id, { status: 'deleted', closed_at: t.closed_at || Date.now(), closed_by: t.closed_by || actor.id || 'app' });
     bot.event(guild.id, 'ticket.delete', t.user_id, { channel: channel.id, number: t.number });
-    await channel.delete('Vigil : ticket supprimé').catch(() => {});
+    await channel.delete('Rempart : ticket supprimé').catch(() => {});
   }
 
   async function addMember(guild, channel, userId) {
@@ -469,7 +469,7 @@ module.exports = (bot) => {
   async function reply(guild, channelId, text, actorName) {
     const ch = guild.channels.cache.get(String(channelId));
     if (!ch) throw new Error('Salon introuvable.');
-    const e = new EmbedBuilder().setColor(bot.color(guild.id)).setAuthor({ name: `${actorName || 'Équipe'} · via Vigil` }).setDescription(String(text).slice(0, 4000));
+    const e = new EmbedBuilder().setColor(bot.color(guild.id)).setAuthor({ name: `${actorName || 'Équipe'} · via Rempart` }).setDescription(String(text).slice(0, 4000));
     const msg = await ch.send({ embeds: [e], allowedMentions: { parse: [] } });
     store.ticketTouch(ch.id);
     return simplify(msg);

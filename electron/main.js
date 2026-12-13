@@ -1,4 +1,4 @@
-// Vigil — processus principal Electron (Windows) : fenêtre, zone de notification, bot Discord, hub local et mises à jour.
+// Rempart — processus principal Electron (Windows) : fenêtre, zone de notification, bot Discord, hub local et mises à jour.
 'use strict';
 const { app, BrowserWindow, ipcMain, protocol, net, shell, Menu, Tray, nativeImage, nativeTheme, safeStorage, Notification } = require('electron');
 const path = require('path');
@@ -18,6 +18,18 @@ let win = null, tray = null, bot = null, hub = null, api = null, store = null, q
 
 app.setAppUserModelId('com.primesyntax.vigil');
 if (process.env.VIGIL_DATA) app.setPath('userData', process.env.VIGIL_DATA);
+else migrateLegacyData();
+
+/** L'app s'appelait « Vigil » jusqu'à la 1.0.2 : on reprend son dossier de données (token, réglages, base, appareils). */
+function migrateLegacyData() {
+  try {
+    const appData = app.getPath('appData');
+    const oldDir = path.join(appData, 'Vigil'), newDir = app.getPath('userData');
+    if (!fs.existsSync(path.join(oldDir, 'data')) || fs.existsSync(path.join(newDir, 'data'))) return;
+    try { if (!fs.existsSync(newDir)) { fs.renameSync(oldDir, newDir); return; } } catch (e) { /* dossier occupé : copie */ }
+    fs.cpSync(oldDir, newDir, { recursive: true, force: true });
+  } catch (e) { /* on démarre à neuf */ }
+}
 nativeTheme.themeSource = 'dark';
 
 protocol.registerSchemesAsPrivileged([
@@ -45,7 +57,7 @@ function setSetting(key, value) {
 /** Démarrage avec Windows : toujours actif (exigé), réappliqué à chaque lancement. */
 function forceAutostart() {
   if (!app.isPackaged || TEST) return;
-  try { app.setLoginItemSettings({ openAtLogin: true, enabled: true, name: 'Vigil', path: process.execPath, args: ['--hidden'] }); } catch (e) { /* registre indisponible */ }
+  try { app.setLoginItemSettings({ openAtLogin: true, enabled: true, name: 'Rempart', path: process.execPath, args: ['--hidden'] }); } catch (e) { /* registre indisponible */ }
 }
 
 /* ───────── Jeton du bot (chiffré par Windows) ───────── */
@@ -62,7 +74,7 @@ function loadToken() {
   } catch (e) { return ''; }
 }
 
-/* ───────── Mises à jour (installateur Vigil) ───────── */
+/* ───────── Mises à jour (installateur Rempart) ───────── */
 let upd = { status: 'idle' };
 function sendUpd(patch) {
   upd = Object.assign({}, upd, patch);
@@ -76,7 +88,7 @@ function cmp(a, b) {
 }
 function getJson(url) {
   return new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'User-Agent': 'Vigil-Desktop', Accept: 'application/vnd.github+json' } }, res => {
+    https.get(url, { headers: { 'User-Agent': 'Rempart-Desktop', Accept: 'application/vnd.github+json' } }, res => {
       if (res.statusCode !== 200) { res.resume(); reject(new Error('HTTP ' + res.statusCode)); return; }
       let body = '';
       res.setEncoding('utf8');
@@ -91,19 +103,19 @@ async function checkUpdate() {
   sendUpd({ status: 'checking' });
   try {
     const rel = await getJson(`https://api.github.com/repos/${REPO}/releases/latest`);
-    const asset = (rel.assets || []).find(a => /^Vigil-Setup-.*\.exe$/i.test(a.name));
+    const asset = (rel.assets || []).find(a => /^Rempart-Setup-.*\.exe$/i.test(a.name));
     if (!asset || cmp(rel.tag_name, VERSION) <= 0) { sendUpd({ status: 'uptodate' }); return; }
     await download(asset, rel.tag_name.replace(/^v/, ''));
   } catch (e) { sendUpd({ status: 'error', message: 'Mise à jour impossible' }); }
 }
 function download(asset, version) {
   return new Promise((resolve, reject) => {
-    const dir = path.join(os.tmpdir(), 'Vigil-update');
+    const dir = path.join(os.tmpdir(), 'Rempart-update');
     fs.mkdirSync(dir, { recursive: true });
     const file = path.join(dir, asset.name);
     sendUpd({ status: 'downloading', version, percent: 0 });
     const get = (url, hops) => {
-      https.get(url, { headers: { 'User-Agent': 'Vigil-Desktop', Accept: 'application/octet-stream' } }, res => {
+      https.get(url, { headers: { 'User-Agent': 'Rempart-Desktop', Accept: 'application/octet-stream' } }, res => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && hops < 8) { res.resume(); get(res.headers.location, hops + 1); return; }
         if (res.statusCode !== 200) { res.resume(); reject(new Error('HTTP ' + res.statusCode)); return; }
         const total = Number(res.headers['content-length']) || asset.size || 0;
@@ -242,17 +254,17 @@ function updateTray() {
   if (key === trayKey) return;
   trayKey = key;
   tray.setImage(trayIcon(st.state));
-  tray.setToolTip(`Vigil — ${st.user ? st.user.name + ' · ' : ''}${STATE_LABEL[st.state] || st.state}${st.state === 'online' ? ` · ${st.guilds} serveur${st.guilds > 1 ? 's' : ''}` : ''}${remotes ? ` · ${remotes} appareil${remotes > 1 ? 's' : ''}` : ''}`);
+  tray.setToolTip(`Rempart — ${st.user ? st.user.name + ' · ' : ''}${STATE_LABEL[st.state] || st.state}${st.state === 'online' ? ` · ${st.guilds} serveur${st.guilds > 1 ? 's' : ''}` : ''}${remotes ? ` · ${remotes} appareil${remotes > 1 ? 's' : ''}` : ''}`);
   const on = st.state === 'online' || st.state === 'connecting';
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Ouvrir Vigil', click: showWindow },
+    { label: 'Ouvrir Rempart', click: showWindow },
     { type: 'separator' },
     { label: `${st.user ? st.user.name : 'Bot'} · ${STATE_LABEL[st.state] || st.state}`, enabled: false },
     { label: on ? 'Arrêter le bot' : 'Démarrer le bot', enabled: on || st.hasToken, click: () => (on ? bot.stop() : bot.start()) },
     { label: 'Redémarrer le bot', enabled: st.hasToken, click: () => bot.start() },
     { label: 'Inviter le bot sur un serveur', enabled: st.state === 'online', click: () => { const u = bot.inviteUrl(); if (u) shell.openExternal(u); } },
     { type: 'separator' },
-    { label: 'Quitter Vigil', click: () => { quitting = true; app.quit(); } },
+    { label: 'Quitter Rempart', click: () => { quitting = true; app.quit(); } },
   ]));
 }
 function createTray() {
@@ -272,7 +284,7 @@ function createWindow(hidden) {
   win = new BrowserWindow({
     width: 1360, height: 860, minWidth: 380, minHeight: 560,
     backgroundColor: '#08070F',
-    title: 'Vigil',
+    title: 'Rempart',
     icon: path.join(__dirname, '..', 'build', 'icon.ico'),
     titleBarStyle: 'hidden',
     titleBarOverlay: { color: '#00000000', symbolColor: '#a29fbf', height: 40 },
@@ -352,7 +364,7 @@ app.on('before-quit', e => {
   Promise.race([bot.stop(true), new Promise(r => setTimeout(r, 2500))]).finally(() => { try { store.close(); } catch (er) { /* */ } app.quit(); });
 });
 app.on('window-all-closed', () => { if (quitting) app.quit(); });
-// Une mise à jour téléchargée s'installe quand on quitte Vigil.
+// Une mise à jour téléchargée s'installe quand on quitte Rempart.
 app.on('will-quit', () => {
   if (upd.status === 'ready' && upd.file && fs.existsSync(upd.file) && !installUpdate.done) {
     installUpdate.done = true;

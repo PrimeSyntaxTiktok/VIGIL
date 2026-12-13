@@ -1,4 +1,4 @@
-// Vigil — outils communs du bot : variables de message, embeds, durées, permissions.
+// Rempart — outils communs du bot : variables de message, embeds, durées, permissions.
 'use strict';
 const { EmbedBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 

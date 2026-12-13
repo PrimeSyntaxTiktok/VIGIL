@@ -1,4 +1,4 @@
-/* Vigil — icônes (trait 24×24) */
+/* Rempart — icônes (trait 24×24) */
 (function () {
   'use strict';
   const P = {
@@ -93,9 +93,9 @@
     return `<svg class="i${FILL.has(name) ? ' fill' : ''}${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   };
   window.Icon.names = Object.keys(P);
-  /** Logo Vigil : chevron « V » surmonté d'un point lumineux (la sentinelle). */
+  /** Logo Rempart : un R d'un seul trait et la lumière de guet. */
   window.Mark = function (size) {
     const id = 'vg' + Math.random().toString(36).slice(2, 7);
-    return `<svg viewBox="0 0 48 48" width="${size || 48}" height="${size || 48}" aria-hidden="true"><defs><linearGradient id="${id}" x1="8" y1="10" x2="40" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#CBB8FF"/><stop offset=".5" stop-color="#8B5CF6"/><stop offset="1" stop-color="#4F8BFF"/></linearGradient><filter id="${id}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><path class="v" d="M10 16.5 24 39l14-22.5" fill="none" stroke="url(#${id})" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="dot" cx="24" cy="10" r="4.2" fill="#E9DFFF" filter="url(#${id}g)" opacity=".85"/><circle class="dot" cx="24" cy="10" r="3.4" fill="#fff"/></svg>`;
+    return `<svg viewBox="2 0 48 48" width="${size || 48}" height="${size || 48}" aria-hidden="true"><defs><linearGradient id="${id}" x1="8" y1="10" x2="40" y2="42" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#CBB8FF"/><stop offset=".5" stop-color="#8B5CF6"/><stop offset="1" stop-color="#4F8BFF"/></linearGradient><filter id="${id}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><path class="v" d="M15.5 39V11h10a7.5 7.5 0 0 1 0 15h-10m9.5 0 9.5 13" fill="none" stroke="url(#${id})" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="dot" cx="38.6" cy="8.4" r="4" fill="#E9DFFF" filter="url(#${id}g)" opacity=".85"/><circle class="dot" cx="38.6" cy="8.4" r="3.1" fill="#fff"/></svg>`;
   };
 })();
