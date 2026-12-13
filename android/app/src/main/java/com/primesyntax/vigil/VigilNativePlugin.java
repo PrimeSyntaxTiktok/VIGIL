@@ -191,4 +191,35 @@ public class VigilNativePlugin extends Plugin {
             }
         }).start();
     }
+
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        String name = call.getString("name", "sauvegarde.json");
+        String text = call.getString("text", "");
+        try {
+            byte[] data = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            String where;
+            if (Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/Rempart");
+                Uri uri = getContext().getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) throw new java.io.IOException("Stockage indisponible");
+                try (java.io.OutputStream out = getContext().getContentResolver().openOutputStream(uri)) { out.write(data); }
+                where = "Téléchargements/Rempart";
+            } else {
+                java.io.File dir = new java.io.File(getContext().getExternalFilesDir(null), "Rempart");
+                dir.mkdirs();
+                java.io.File f = new java.io.File(dir, name);
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(f)) { out.write(data); }
+                where = f.getAbsolutePath();
+            }
+            JSObject r = new JSObject();
+            r.put("where", where);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject(e.getMessage());
+        }
+    }
 }

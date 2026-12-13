@@ -228,6 +228,21 @@ function createApi({ bot, store, hub, host }) {
       if (r.token && (a.token !== false)) { host.saveToken(r.token); setTimeout(() => bot.start(r.token), legacy ? 2500 : 0); }
       return Object.assign({ legacy, token: !!r.token }, r.summary);
     },
+    'backup.export': (a) => {
+      const gid = String(a.g || '');
+      if (!/^\d{5,25}$/.test(gid)) throw new Error('Serveur inconnu');
+      const g = bot.guild(gid);
+      return store.exportGuild(gid, { name: g ? g.name : null, app: 'Rempart ' + H().version });
+    },
+    'backup.import': (a) => {
+      const gid = String(a.g || '');
+      if (!/^\d{5,25}$/.test(gid)) throw new Error('Serveur inconnu');
+      const r = store.importGuild(gid, a.data);
+      const g = bot.guild(gid);
+      if (g) bot.prepareGuild(g).catch(() => {});
+      bot.emit('guildChanged', gid);
+      return r;
+    },
     'app.info': () => host.info(),
     'app.open': (a) => host.openPath(String(a.what || '')),
 

@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('vigilDesktop', {
   settings: () => ipcRenderer.invoke('vigil:settings'),
   setSetting: (key, value) => ipcRenderer.invoke('vigil:set', key, value),
   openExternal: url => ipcRenderer.invoke('vigil:open', url),
+  saveFile: (name, text) => ipcRenderer.invoke('vigil:save', name, text),
   update: action => ipcRenderer.invoke('vigil:update', action),
   onUpdate: cb => {
     ipcRenderer.on('vigil:update', (_e, state) => cb(state));

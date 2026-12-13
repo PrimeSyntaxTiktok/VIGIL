@@ -417,7 +417,7 @@
       }
       card.appendChild(s);
     }
-    if (opts.after) wrap.appendChild(opts.after);
+    if (opts.after) [].concat(opts.after).forEach(x => wrap.appendChild(x));
     root.appendChild(wrap);
     function refreshIf() { conds.forEach(([el, fn]) => { el.hidden = !fn(draft); }); }
     refreshIf();

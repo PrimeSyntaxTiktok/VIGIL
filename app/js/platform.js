@@ -86,6 +86,18 @@
       else if (keepAwake.lock) { keepAwake.lock.release().catch(() => {}); keepAwake.lock = null; }
     }
   }
+  /** Enregistre un fichier texte : fenêtre « Enregistrer sous » sur PC, Téléchargements sur Android, téléchargement ailleurs. */
+  async function saveFile(name, text) {
+    if (desktop && desktop.saveFile) return desktop.saveFile(name, text);
+    const p = native();
+    if (kind === 'android' && p && p.saveFile) return p.saveFile({ name, text });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return { where: 'Téléchargements' };
+  }
   function openExternal(url) {
     if (!/^https?:\/\//i.test(url)) return;
     if (desktop) { desktop.openExternal(url); return; }
@@ -101,6 +113,6 @@
     get state() { return state; },
     onUpdate(fn) { listeners.add(fn); fn(state); return () => listeners.delete(fn); },
     check, install, latestRelease, asset, cmp,
-    deviceName, localIps, keepAwake, openExternal,
+    deviceName, localIps, keepAwake, openExternal, saveFile,
   };
 })();

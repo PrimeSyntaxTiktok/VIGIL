@@ -10,6 +10,7 @@ const { DatabaseSync } = require('node:sqlite');
 
 const { defaults, merge } = require('./bot/defaults');
 
+const DATA_TABLES = ['tickets', 'sanctions', 'events', 'stats', 'levels', 'giveaways', 'suggestions', 'scheduled', 'panels', 'notes', 'polls'];
 const now = () => Date.now();
 const day = (t) => new Date(t || Date.now()).toISOString().slice(0, 10);
 
@@ -217,10 +218,78 @@ class Store {
   /* ───────── Données d'un serveur ───────── */
   forgetGuild(gid) {
     gid = String(gid);
-    for (const t of ['guilds', 'tickets', 'sanctions', 'events', 'stats', 'levels', 'giveaways', 'suggestions', 'scheduled', 'panels', 'notes', 'polls']) {
+    for (const t of ['guilds', ...DATA_TABLES]) {
       this.db.prepare(`DELETE FROM ${t} WHERE ${t === 'guilds' ? 'id' : 'guild_id'} = ?`).run(gid);
     }
     this.cache.delete(gid);
+  }
+  /* ───────── Sauvegarde d'un serveur (fichier .json) ───────── */
+  guildIds() {
+    const ids = new Set(this.all('SELECT id FROM guilds').map(r => r.id));
+    for (const t of DATA_TABLES) for (const r of this.all(`SELECT DISTINCT guild_id FROM ${t}`)) ids.add(r.guild_id);
+    return [...ids];
+  }
+  counts(gid) {
+    const n = t => this.get(`SELECT COUNT(*) AS n FROM ${t} WHERE guild_id = ?`, String(gid)).n;
+    return { config: this.hasConfig(gid), tickets: n('tickets'), sanctions: n('sanctions'), levels: n('levels'), scheduled: n('scheduled'), events: n('events') };
+  }
+  exportGuild(gid, info) {
+    gid = String(gid);
+    const row = this.get('SELECT data FROM guilds WHERE id = ?', gid);
+    const tables = {};
+    for (const t of DATA_TABLES) {
+      tables[t] = t === 'events'
+        ? this.all('SELECT * FROM events WHERE guild_id = ? ORDER BY id DESC LIMIT 20000', gid)
+        : this.all(`SELECT * FROM ${t} WHERE guild_id = ?`, gid);
+    }
+    // Transcripts HTML des tickets, pour une sauvegarde complète
+    const files = {};
+    let size = 0;
+    for (const tk of tables.tickets) {
+      if (!tk.transcript) continue;
+      const f = path.join(this.transcripts, path.basename(tk.transcript));
+      try { const html = fs.readFileSync(f, 'utf8'); if (size + html.length < 40e6) { files[path.basename(f)] = html; size += html.length; } } catch (e) { /* fichier absent */ }
+    }
+    return Object.assign({ format: 'rempart-backup', version: 1, exportedAt: now(), guild: gid }, info || {}, {
+      config: row ? JSON.parse(row.data) : null, tables, files,
+    });
+  }
+  /** Remplace toutes les données du serveur `gid` par celles de la sauvegarde (qui peut venir d'un autre serveur). */
+  importGuild(gid, b) {
+    gid = String(gid);
+    if (!b || b.format !== 'rempart-backup' || !b.tables) throw new Error('Ce fichier n’est pas une sauvegarde Rempart.');
+    const cols = {};
+    for (const t of DATA_TABLES) cols[t] = new Set(this.all(`PRAGMA table_info(${t})`).map(c => c.name));
+    const counts = {};
+    this.db.exec('BEGIN');
+    try {
+      this.forgetGuild(gid);
+      if (b.config) this.run('INSERT INTO guilds (id, data, updated) VALUES (?, ?, ?)', gid, JSON.stringify(merge(defaults(), b.config)), now());
+      for (const t of DATA_TABLES) {
+        const rows = Array.isArray(b.tables[t]) ? b.tables[t] : [];
+        counts[t] = 0;
+        for (const r0 of rows) {
+          const r = {};
+          for (const [k, v] of Object.entries(r0 || {})) if (cols[t].has(k)) r[k] = v === undefined ? null : v;
+          r.guild_id = gid;
+          if (t === 'tickets' && r.transcript) r.transcript = path.join(this.transcripts, path.basename(String(r.transcript)));
+          // Les identifiants servent dans les boutons déjà publiés (giveaways, sondages…) : on les garde s'ils sont libres.
+          if ('id' in r && r.id != null && this.get(`SELECT 1 AS x FROM ${t} WHERE id = ?`, r.id)) delete r.id;
+          const keys = Object.keys(r);
+          try {
+            this.db.prepare(`INSERT OR REPLACE INTO ${t} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`).run(...keys.map(k => r[k]));
+            counts[t]++;
+          } catch (e) { /* ligne invalide ignorée */ }
+        }
+      }
+      this.db.exec('COMMIT');
+    } catch (e) { try { this.db.exec('ROLLBACK'); } catch (x) { /* */ } throw e; }
+    for (const [name, html] of Object.entries(b.files || {})) {
+      const f = path.join(this.transcripts, path.basename(name));
+      try { if (!fs.existsSync(f)) fs.writeFileSync(f, String(html)); } catch (e) { /* disque */ }
+    }
+    this.cache.delete(gid);
+    return { config: !!b.config, tickets: counts.tickets || 0, sanctions: counts.sanctions || 0, levels: counts.levels || 0 };
   }
   close() { try { this.db.close(); } catch (e) { /* déjà fermée */ } }
 }

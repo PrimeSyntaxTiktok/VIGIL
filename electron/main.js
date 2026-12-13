@@ -1,6 +1,6 @@
 // Rempart — processus principal Electron (Windows) : fenêtre, zone de notification, bot Discord, hub local et mises à jour.
 'use strict';
-const { app, BrowserWindow, ipcMain, protocol, net, shell, Menu, Tray, nativeImage, nativeTheme, safeStorage, Notification } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, net, shell, Menu, Tray, nativeImage, nativeTheme, safeStorage, Notification, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -342,6 +342,13 @@ app.whenReady().then(() => {
   ipcMain.handle('vigil:info', () => ({ port: hub.port, token: hub.localToken, error: hubError }));
   ipcMain.handle('vigil:settings', () => info());
   ipcMain.handle('vigil:set', (e, key, value) => setSetting(String(key), value));
+  ipcMain.handle('vigil:save', async (e, name, text) => {
+    const file = String(name || 'sauvegarde.json').replace(/[\\/:*?"<>|]+/g, '_');
+    const r = await dialog.showSaveDialog(win, { title: 'Enregistrer la sauvegarde', defaultPath: path.join(app.getPath('documents'), file), filters: [{ name: 'Sauvegarde Rempart', extensions: ['json'] }] });
+    if (r.canceled || !r.filePath) return null;
+    fs.writeFileSync(r.filePath, String(text));
+    return { where: r.filePath };
+  });
   ipcMain.handle('vigil:open', (e, url) => { if (/^https?:\/\//i.test(url)) shell.openExternal(url); });
   ipcMain.handle('vigil:update', (e, action) => {
     if (action === 'check') return checkUpdate();

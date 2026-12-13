@@ -701,6 +701,38 @@
       const danger = h(`<div class="card mt" style="--i:2;border-color:rgba(248,113,113,.25)">${ROW('Zone sensible', '', 'alert', 'red')}
         <div class="toggle-row"><div class="t"><b>Réinitialiser un module</b><small>Remet ses réglages par défaut.</small></div><select class="select sm" style="width:auto" data-sec>${[['welcome', 'Accueil'], ['verification', 'Vérification'], ['tickets', 'Tickets'], ['automod', 'AutoMod'], ['logs', 'Journaux'], ['levels', 'Niveaux'], ['moderation', 'Modération']].map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select><button class="btn sm" type="button" data-reset>Réinitialiser</button></div>
         <div class="toggle-row"><div class="t"><b>Retirer Rempart de ce serveur</b><small>Le bot quitte le serveur. Ses données restent sur ce PC si tu le réinvites.</small></div><button class="btn danger sm" type="button" data-leave>${I('logout')}Quitter le serveur</button></div></div>`);
+      const backup = h(`<div class="card mt" style="--i:1">${ROW('Sauvegarde', 'Configuration, tickets, sanctions, niveaux, statistiques et transcripts de ce serveur.', 'archive', 'blue')}
+        <div class="toggle-row"><div class="t"><b>Exporter</b><small>Enregistre un fichier .json.</small></div><button class="btn sm" type="button" data-exp>${I('download')}Exporter</button></div>
+        <div class="toggle-row"><div class="t"><b>Importer</b><small>Remplace les données de ce serveur par celles du fichier.</small></div><button class="btn sm" type="button" data-imp>${I('upload')}Importer</button><input type="file" accept=".json,application/json" hidden></div></div>`);
+      $('[data-exp]', backup).addEventListener('click', e => act(e.currentTarget, async () => {
+        const data = await call('backup.export', { g: ctx.g }, 60000);
+        const g = V.guild();
+        const slug = String(g ? g.name : ctx.g).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'serveur';
+        const r = await Platform.saveFile(`Rempart-${slug}-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data));
+        if (!r) return;
+        toast(`Sauvegarde enregistrée${r.where ? ' : ' + r.where : ''}`);
+      }).catch(() => {}));
+      const file = $('input[type=file]', backup);
+      $('[data-imp]', backup).addEventListener('click', () => { file.value = ''; file.click(); });
+      file.addEventListener('change', async () => {
+        const f = file.files && file.files[0];
+        if (!f) return;
+        let data;
+        try { data = JSON.parse(await f.text()); } catch (e) { data = null; }
+        if (!data || data.format !== 'rempart-backup') return toast('Ce fichier n’est pas une sauvegarde Rempart.', 'error');
+        const g = V.guild();
+        const from = data.name ? `<b>${esc(data.name)}</b>` : 'un serveur';
+        const when = data.exportedAt ? new Date(data.exportedAt).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+        const n = k => (data.tables && Array.isArray(data.tables[k]) ? data.tables[k].length : 0);
+        if (!await confirm('Importer la sauvegarde ?', `Sauvegarde de ${from}${when ? ' du ' + esc(when) : ''} : ${n('tickets')} ticket${n('tickets') > 1 ? 's' : ''}, ${n('sanctions')} sanction${n('sanctions') > 1 ? 's' : ''}, ${n('levels')} membre${n('levels') > 1 ? 's' : ''} classé${n('levels') > 1 ? 's' : ''}.<br>Les données actuelles de <b>${esc(g ? g.name : 'ce serveur')}</b> seront remplacées.`, 'Importer', true)) return;
+        const btn = $('[data-imp]', backup);
+        act(btn, () => call('backup.import', { g: ctx.g, data }, 120000)).then(r => {
+          delete S.cfg[ctx.g];
+          if (S.meta) delete S.meta[ctx.g];
+          toast(`Sauvegarde importée : ${r.tickets} ticket${r.tickets > 1 ? 's' : ''}, ${r.sanctions} sanction${r.sanctions > 1 ? 's' : ''}`);
+          App.render();
+        }).catch(() => {});
+      });
       $('[data-reset]', danger).addEventListener('click', async e => { const sec = $('[data-sec]', danger).value; if (await confirm('Réinitialiser ?', 'Les réglages de ce module reviendront à ceux par défaut.', 'Réinitialiser', true)) { S.cfg[ctx.g] = await act(e.currentTarget, () => call('config.reset', { g: ctx.g, section: sec }), 'Module réinitialisé'); } });
       $('[data-leave]', danger).addEventListener('click', async e => { const g = V.guild(); if (await confirm('Retirer Rempart ?', `Le bot va quitter <b>${esc(g ? g.name : 'ce serveur')}</b>. Tu pourras le réinviter à tout moment.`, 'Quitter le serveur', true)) { await act(e.currentTarget, () => call('guild.leave', { g: ctx.g }), 'Rempart a quitté le serveur'); App.go(null, 'home'); } });
       await V.form(root, 'general', [
@@ -712,7 +744,7 @@
         { sec: 'Équipe', desc: 'Peut utiliser les commandes de modération et gérer les tickets.', items: [
           { k: 'staffRoles', t: 'roles', l: 'Rôles staff' },
         ] },
-      ], { title: 'Réglages du serveur', icon: 'sliders', desc: 'Identité de Rempart et équipe de modération.', toggle: false, after: danger });
+      ], { title: 'Réglages du serveur', icon: 'sliders', desc: 'Identité de Rempart et équipe de modération.', toggle: false, after: [backup, danger] });
     },
   };
 })();
