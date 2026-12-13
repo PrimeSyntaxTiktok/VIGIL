@@ -101,9 +101,11 @@
     try { localStorage.setItem('vigil.last', JSON.stringify({ g: S.g, page: S.page })); } catch (e) { /* */ }
     rail();
     side();
-    render(params);
+    render(params || {});
   }
+  let lastParams = {};
   function render(params) {
+    if (params === undefined) params = lastParams; else lastParams = params || {};
     if (ctx) { ctx.dead = true; ctx.offs.forEach(f => { try { f(); } catch (e) { /* */ } }); }
     V.clearForm(); V.closePop(); V.closeDrawer();
     const page = P[S.page] || P.home;
@@ -129,6 +131,7 @@
   }
 
   /* ───────── Messages du PC ───────── */
+  let metaT = null;
   function onMessage(m) {
     switch (m.t) {
       case 'res': V.onRes(m); break;
@@ -171,7 +174,13 @@
         break;
       }
       case 'ticketMessage': V.emit('ticketMessage', m.data); break;
-      case 'meta': S.meta[m.data.g] = null; break;
+      case 'meta': {
+        S.meta[m.data.g] = null;
+        // Formulaire ouvert et intact : on le redessine avec les rôles et salons à jour.
+        clearTimeout(metaT);
+        if (m.data.g === S.g) metaT = setTimeout(() => { if (S.g === m.data.g && V.activeForm && !V.activeForm.dirty() && !document.querySelector('.pop')) render(); }, 800);
+        break;
+      }
       case 'pair': S.pair = m.data; V.emit('pair', m.data); if (S.page === 'devices' || !S.g) side(); break;
       default: break;
     }

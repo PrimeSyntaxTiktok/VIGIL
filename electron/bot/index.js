@@ -159,6 +159,10 @@ class Bot extends EventEmitter {
     client.on(Events.ChannelDelete, safe('channelDelete', c => { this.m.tickets.channelDeleted(c); return this.m.logs.channel(c, 'delete'); }));
     client.on(Events.GuildRoleCreate, safe('roleCreate', r => this.m.logs.role(r, 'create')));
     client.on(Events.GuildRoleDelete, safe('roleDelete', r => this.m.logs.role(r, 'delete')));
+    // Rôles déplacés ou renommés, rôles du bot changés : l'app recharge la liste des rôles.
+    client.on(Events.GuildRoleUpdate, safe('roleUpdate', r => this.emit('guildChanged', r.guild.id)));
+    client.on(Events.ChannelUpdate, safe('channelUpdate', c => c.guild && this.emit('guildChanged', c.guild.id)));
+    client.on(Events.GuildMemberUpdate, safe('meUpdate', (a, b) => { if (b.id === client.user.id) this.emit('guildChanged', b.guild.id); }));
     client.on(Events.InviteCreate, safe('inviteCreate', inv => this.m.logs.invite(inv)));
     return client;
   }

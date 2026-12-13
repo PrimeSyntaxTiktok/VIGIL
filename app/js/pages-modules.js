@@ -11,6 +11,7 @@
     const go = k => {
       $$('button', tabs).forEach(b => b.classList.toggle('on', b.dataset.k === k));
       V.clearForm(); body.innerHTML = '';
+      if (ctx.params) ctx.params.tab = k;
       list.find(x => x[0] === k)[3](body, ctx);
     };
     list.forEach(([k, ic, l]) => {

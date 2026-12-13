@@ -251,9 +251,9 @@
       if (!list.length) { pl.appendChild(h(`<div class="pg" style="text-transform:none;letter-spacing:0;padding:14px 10px">${esc(empty || 'Aucun résultat')}</div>`)); return; }
       let g = null;
       list.forEach((o, n) => {
-        if (o.group !== undefined && o.group !== g) { g = o.group; if (g) pl.appendChild(h(`<div class="pg">${esc(g)}</div>`)); }
+        if (o.group !== undefined && o.group !== g) { g = o.group; if (g) pl.appendChild(h(`<div class="pg">${esc(g)}</div>`)); if (o.disabled) pl.appendChild(h(`<div class="pnote">${I('info')}<span>Dans Discord (Paramètres du serveur › Rôles), glisse le rôle du bot au-dessus de ces rôles et donne-lui la permission « Gérer les rôles ».</span></div>`)); }
         const on = multi ? sel.has(o.id) : sel === o.id;
-        const b = h(`<button type="button" class="po${on ? ' on' : ''}${n === kb ? ' kb' : ''}">${o.color !== undefined ? `<i class="c" style="background:${o.color || 'var(--text3)'}"></i>` : o.icon ? I(o.icon) : ''}<span class="ell">${esc(o.label)}</span></button>`);
+        const b = h(`<button type="button" class="po${on ? ' on' : ''}${n === kb ? ' kb' : ''}"${o.disabled ? ' disabled' : ''}>${o.color !== undefined ? `<i class="c" style="background:${o.color || 'var(--text3)'}"></i>` : o.icon ? I(o.icon) : ''}<span class="ell">${esc(o.label)}</span></button>`);
         b.addEventListener('click', () => {
           if (multi) { sel.has(o.id) ? sel.delete(o.id) : sel.add(o.id); onChange([...sel]); render(); }
           else { sel = o.id; onChange(o.id); closePop(); }
@@ -263,7 +263,7 @@
     };
     input.addEventListener('input', () => { kb = -1; render(); });
     input.addEventListener('keydown', e => {
-      const btns = $$('.po', pl);
+      const btns = $$('.po:not([disabled])', pl);
       if (e.key === 'ArrowDown') { kb = Math.min(btns.length - 1, kb + 1); e.preventDefault(); }
       else if (e.key === 'ArrowUp') { kb = Math.max(0, kb - 1); e.preventDefault(); }
       else if (e.key === 'Enter' && btns[Math.max(0, kb)]) { btns[Math.max(0, kb)].click(); return; }
@@ -285,7 +285,16 @@
     return byCat.map(c => ({ id: c.id, label: c.name, group: c.type === 'category' ? 'Catégories' : (cats.get(c.parent) || 'Sans catégorie'), icon: CH_IC[c.type] || 'hash' }));
   }
   function roleOptions(m, opts) {
-    return m.roles.filter(r => !(opts && opts.assignable) || (!r.managed && r.editable)).map(r => ({ id: r.id, label: r.name, color: r.color || '' }));
+    const opt = r => ({ id: r.id, label: r.name, color: r.color || '' });
+    if (!(opts && opts.assignable)) return m.roles.map(opt);
+    // Discord : un bot ne donne que les rôles placés sous son propre rôle. Les autres restent visibles, grisés.
+    const list = m.roles.filter(r => !r.managed);
+    const ok = list.filter(r => r.editable), locked = list.filter(r => !r.editable);
+    if (!locked.length) return ok.map(opt);
+    return [
+      ...ok.map(r => Object.assign(opt(r), { group: 'Disponibles' })),
+      ...locked.map(r => Object.assign(opt(r), { group: 'Au-dessus du rôle du bot', disabled: true })),
+    ];
   }
   function chName(m, id) { const c = m && m.channels.find(x => x.id === id); return c ? c.name : null; }
   function roleOf(m, id) { return m && m.roles.find(x => x.id === id); }
